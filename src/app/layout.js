@@ -284,6 +284,9 @@ export default function RootLayout({ children }) {
           }}
         />
 
+        {/* Google Ads Global Site Tag (Dúplex Las Toninas - AW-787627043) */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-787627043" />
+
         {/* Inicialización de DataLayer, Google Ads Dynamic Loader y Captura de Atribución UTM/GCLID */}
         <script
           dangerouslySetInnerHTML={{
@@ -291,6 +294,7 @@ export default function RootLayout({ children }) {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
+              gtag('config', 'AW-787627043');
               try {
                 var params = new URLSearchParams(window.location.search);
                 var utmSource = params.get('utm_source');
@@ -315,7 +319,7 @@ export default function RootLayout({ children }) {
                 var rawSettings = localStorage.getItem('toninas_site_settings_v1');
                 var parsedSettings = rawSettings ? JSON.parse(rawSettings) : null;
                 var adsId = (parsedSettings && parsedSettings.googleAdsId) ? parsedSettings.googleAdsId.trim() : '';
-                if (adsId && /^AW-|^G-/i.test(adsId)) {
+                if (adsId && adsId !== 'AW-787627043' && /^AW-|^G-/i.test(adsId)) {
                   var s = document.createElement('script');
                   s.async = true;
                   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(adsId);

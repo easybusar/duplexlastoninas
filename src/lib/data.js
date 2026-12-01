@@ -510,8 +510,8 @@ export const defaultSiteSettings = {
   paymentAlias: "RENE.LASTONINAS",
   paymentCvu: "0000003100082748753031",
   paymentHolder: "Gregorio Rene Flores Barriga",
-  googleAdsId: "",
-  googleAdsConversionLabel: "",
+  googleAdsId: "AW-787627043",
+  googleAdsConversionLabel: "W4wzCKWYlsMdEKP4yPcC",
   depositPercentage: 50,
   adminEmail: "admin@duplexlastoninas.com.ar",
   adminPassword: "admin123",
@@ -550,6 +550,8 @@ export function getStoredSiteSettings() {
     return {
       ...defaultSiteSettings,
       ...parsed,
+      googleAdsId: (parsed.googleAdsId && parsed.googleAdsId.trim()) ? parsed.googleAdsId.trim() : defaultSiteSettings.googleAdsId,
+      googleAdsConversionLabel: (parsed.googleAdsConversionLabel && parsed.googleAdsConversionLabel.trim()) ? parsed.googleAdsConversionLabel.trim() : defaultSiteSettings.googleAdsConversionLabel,
       whatsappNumber: normalizeWhatsAppNumber(parsed.whatsappNumber || defaultSiteSettings.whatsappNumber),
     };
   } catch {
