@@ -1,0 +1,88 @@
+{
+  "modo": "opcion_b_100_gratis_cinema_split_poster",
+  "descripcion": "Pipeline audiovisual orgánico de Dúplex Las Toninas ($0 API): videos reales + clips Veo de Google Flow (flow.google.com) + postproducción local en Mac con Headless Chrome, ffmpeg 9.0, Plus Jakarta Sans y Estilo Cinema Split Poster en paleta oficial Costa Lujo.",
+  "canales": {
+    "instagram": "@duplexlastoninas_",
+    "instagram_url": "https://www.instagram.com/duplexlastoninas_/",
+    "youtube": "@duplexlastoninas",
+    "youtube_nombre_seo": "Dúplex Las Toninas | Alquiler Dueño Directo",
+    "web": "duplexlastoninas.com.ar",
+    "web_url": "https://duplexlastoninas.com.ar",
+    "reservar_url": "https://duplexlastoninas.com.ar/reservar",
+    "whatsapp_display": "11 3461-0085",
+    "whatsapp_raw": "5491134610085",
+    "whatsapp_url": "https://wa.me/5491134610085",
+    "google_maps_rating": "4.8",
+    "direccion": "Calle 12 Nº 495, Las Toninas"
+  },
+  "brand_kit": {
+    "nombre_oficial": "Dúplex Las Toninas",
+    "estilo_editorial": "Cinema Split Poster — Edición Costa Lujo",
+    "tipografia": "Plus Jakarta Sans",
+    "fuentes_dir": "/Users/orl/IA/Antigravity/toninas-app/instagram/fonts",
+    "logo_png": "/Users/orl/IA/Antigravity/toninas-app/public/logo.png",
+    "colores": {
+      "arena_dorada": "#D98A3C",
+      "arena_luminosa": "#F2A65A",
+      "terracota_medano": "#9E4D1B",
+      "tierra_oscura": "#3C1B05",
+      "azul_pizarra_marino": "#1E293B",
+      "noche_costera": "#0F172A",
+      "arena_marfil_mate": "#F8FAFC"
+    }
+  },
+  "ingredientes_google_flow": {
+    "playa_escolleras": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png",
+    "frente_duplex": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX1.jpg",
+    "parrilla_individual": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/parrilla-asado.png",
+    "interior_duplex": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/DUPLEX/LT DUPLEX 13.jpg",
+    "frente_departamento": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DEPARTAMENTO.jpg",
+    "videos_reales": {
+      "portada": "/Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4",
+      "duplex": "/Users/orl/IA/Antigravity/toninas-app/public/videos/DUPLEX.mp4",
+      "departamento": "/Users/orl/IA/Antigravity/toninas-app/public/videos/DEPARTAMENTO.mp4"
+    },
+    "reglas_fidelidad_estricta": [
+      "PROHIBIDO mencionar o mostrar aire acondicionado (splits en pared), calefacción, cochera cubierta/techada o pileta",
+      "Destacar siempre: 400 metros reales del mar (playas amplias todo el día protegidas por escolleras)",
+      "4 Dúplex de 2 plantas (hasta 6 personas) con patio y parrilla individual + espacio descubierto al frente",
+      "1 Departamento en 1º piso por escalera (hasta 5 personas) totalmente equipado",
+      "Wi-Fi alta velocidad, Smart TV, cocina completa, heladera con freezer y microondas",
+      "Calificación 4.8 estrellas en Google Maps y trato 100% directo con sus dueños sin comisiones",
+      "Dominio duplexlastoninas.com.ar siempre en minúscula y audio Veo silenciado al 100% (-an)"
+    ]
+  },
+  "seo_instagram": {
+    "ubicacion_tag": "Las Toninas",
+    "menciones_verificadas": [
+      "@turismolacosta",
+      "@laberintolastoninas",
+      "@lastoninasmilugarenelmundo"
+    ],
+    "hashtags_base": [
+      "#LasToninas",
+      "#DuplexLasToninas",
+      "#AlquilerLasToninas",
+      "#VeranoEnLasToninas",
+      "#PartidoDeLaCosta",
+      "#CostaAtlantica",
+      "#AlquilerDueñoDirecto",
+      "#AlquilerTemporario",
+      "#VacacionesEnLaCosta",
+      "#VacacionesEnFamilia",
+      "#PlayasDeLaCosta",
+      "#LaberintoLasToninas"
+    ]
+  },
+  "herramientas_locales": {
+    "ffmpeg": "/Users/orl/.local/bin/ffmpeg",
+    "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "google_flow_url": "https://flow.google.com/",
+    "audio_default": "/Users/orl/IA/Antigravity/toninas-app/instagram/audio/verano_guitarra_y_olas_toninas_pd.ogg",
+    "audio_alternativo": "/Users/orl/IA/Antigravity/toninas-app/instagram/audio/vivaldi_spring_modena_orchestra_pd.ogg",
+    "bandeja_entrada": "/Users/orl/IA/Antigravity/toninas-app/instagram/1_bandeja_entrada",
+    "pendientes_aprobacion": "/Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion",
+    "publicados": "/Users/orl/IA/Antigravity/toninas-app/instagram/3_publicados",
+    "content_js": "/Users/orl/IA/Antigravity/toninas-app/src/lib/content.js"
+  }
+}

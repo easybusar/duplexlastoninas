@@ -78,7 +78,7 @@ const NAV_ITEMS = [
 ];
 
 // ─── Modal para Cargar Reserva Manual ───────────────────────────────────────
-function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSettings }) {
+function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSettings, bookings = [] }) {
   const [propertyId, setPropertyId] = useState(propertiesList[0]?.id || "duplex-1");
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
@@ -94,6 +94,39 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
   const [seasonalDetails, setSeasonalDetails] = useState(null);
   const [saving, setSaving] = useState(false);
   const [collisionWarning, setCollisionWarning] = useState(false);
+
+  const isUnitAvailable = (pid, cIn, cOut) => {
+    if (!cIn || !cOut || cOut <= cIn) return true;
+    const startDate = new Date(cIn);
+    const endDate = new Date(cOut);
+    const activeStatuses = new Set(["confirmed", "pending", "checked_in"]);
+    return !(bookings || []).some((b) => {
+      const bPid = b.propertyId || b.property_id;
+      if (bPid !== pid) return false;
+      if (!activeStatuses.has(b.status)) return false;
+      const bStart = new Date(b.checkIn || b.check_in);
+      const bEnd = new Date(b.checkOut || b.check_out);
+      return startDate < bEnd && endDate > bStart;
+    });
+  };
+
+  const hasValidDates = Boolean(checkIn && checkOut && checkOut > checkIn);
+
+  const availableProperties = useMemo(() => {
+    if (!hasValidDates) return propertiesList;
+    return propertiesList.filter((p) =>
+      isUnitAvailable(p.id, checkIn, checkOut)
+    );
+  }, [hasValidDates, checkIn, checkOut, propertiesList, bookings]);
+
+  useEffect(() => {
+    if (hasValidDates && availableProperties.length > 0) {
+      const stillAvailable = availableProperties.some((p) => p.id === propertyId);
+      if (!stillAvailable) {
+        setPropertyId(availableProperties[0].id);
+      }
+    }
+  }, [hasValidDates, availableProperties, propertyId]);
 
   const selectedProp = propertiesList.find((p) => p.id === propertyId);
 
@@ -111,10 +144,10 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
       setSeasonalDetails(calc.hasSeasonalRate ? calc : null);
 
       // Verificar si hay colisión de fechas
-      const available = isDateRangeAvailable(propertyId, checkIn, checkOut);
+      const available = isUnitAvailable(propertyId, checkIn, checkOut);
       setCollisionWarning(!available);
     }
-  }, [checkIn, checkOut, propertyId, selectedProp]);
+  }, [checkIn, checkOut, propertyId, selectedProp, bookings]);
 
   if (!isOpen) return null;
 
@@ -122,6 +155,10 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
     e.preventDefault();
     if (!checkIn || !checkOut || checkOut <= checkIn) {
       alert("La fecha de salida debe ser posterior a la de llegada.");
+      return;
+    }
+    if (!isUnitAvailable(propertyId, checkIn, checkOut)) {
+      alert("La unidad seleccionada ya está ocupada en esas fechas. Elegí otra unidad disponible.");
       return;
     }
     setSaving(true);
@@ -188,16 +225,21 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
               </label>
               <select
                 id="manual-property"
-                value={propertyId}
+                value={availableProperties.length === 0 ? "" : propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
                 required
-                className="w-full rounded-xl bg-[#EFEFEF]/70 border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
+                disabled={hasValidDates && availableProperties.length === 0}
+                className="w-full rounded-xl bg-[#EFEFEF]/70 border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B] disabled:opacity-60"
               >
-                {propertiesList.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} (Hasta {p.capacity} pers.) — ${(p.price_per_night || p.pricePerNight).toLocaleString("es-AR")}/noche
-                  </option>
-                ))}
+                {hasValidDates && availableProperties.length === 0 ? (
+                  <option value="">No hay unidades disponibles en estas fechas</option>
+                ) : (
+                  availableProperties.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} (Hasta {p.capacity} pers.) — ${(p.price_per_night || p.pricePerNight).toLocaleString("es-AR")}/noche
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -3156,6 +3198,7 @@ export default function AdminPage() {
           onSave={handleManualBookingSaved}
           propertiesList={propertiesList}
           siteSettings={siteSettings}
+          bookings={bookingsList}
         />
       )}
 

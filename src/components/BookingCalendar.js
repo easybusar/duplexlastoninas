@@ -359,9 +359,40 @@ export default function BookingCalendar({
   onDeleteBooking,
   onStatusUpdateBooking,
   onEditBooking,
+  isFullScreen = false,
+  onCloseFullScreen = null,
 }) {
   const [propertiesList, setPropertiesList] = useState(getStoredProperties);
   const tableContainerRef = useRef(null);
+  const [zoomScale, setZoomScale] = useState(1);
+  const pinchStartDistRef = useRef(null);
+  const pinchStartScaleRef = useRef(1);
+
+  const getTouchDistance = (touches) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  };
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDistRef.current = getTouchDistance(e.touches);
+      pinchStartScaleRef.current = zoomScale;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (e.touches.length === 2 && pinchStartDistRef.current) {
+      const dist = getTouchDistance(e.touches);
+      const ratio = dist / pinchStartDistRef.current;
+      const nextScale = Math.min(1.4, Math.max(0.5, pinchStartScaleRef.current * ratio));
+      setZoomScale(Number(nextScale.toFixed(2)));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    pinchStartDistRef.current = null;
+  };
 
   useEffect(() => {
     setPropertiesList(getStoredProperties());
@@ -570,13 +601,69 @@ export default function BookingCalendar({
   const endMonthLabel = `${MONTHS_ES[monthsList[monthsList.length - 1].month]} ${monthsList[monthsList.length - 1].year}`;
 
   return (
-    <div>
+    <div className={isFullScreen ? "fixed inset-0 z-50 bg-white flex flex-col" : ""}>
+      {isFullScreen && (
+        <div className="px-3 py-2 border-b border-[#D7E0EB] bg-white flex items-center justify-between gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onCloseFullScreen}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E293B] text-white text-xs font-bold cursor-pointer"
+          >
+            <ChevronLeft className="size-4" />
+            <span>Volver</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.max(0.5, Number((z - 0.1).toFixed(2))))}
+              aria-label="Alejar calendario"
+              className="size-8 rounded-lg border border-[#D7E0EB] bg-[#EFEFEF]/60 text-[#1E293B] font-bold text-sm flex items-center justify-center cursor-pointer"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomScale(1)}
+              className="px-2 h-8 rounded-lg border border-[#D7E0EB] bg-white text-[#1E293B] text-[11px] font-bold tabular-nums cursor-pointer"
+            >
+              {Math.round(zoomScale * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
+              aria-label="Acercar calendario"
+              className="size-8 rounded-lg border border-[#D7E0EB] bg-[#EFEFEF]/60 text-[#1E293B] font-bold text-sm flex items-center justify-center cursor-pointer"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={scrollToToday}
+              className="px-2.5 h-8 rounded-lg bg-[#1E293B] text-white text-xs font-bold cursor-pointer ml-1"
+            >
+              Hoy
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Calendar Table Wrapper con Scroll Continuo (Sin cabecera para máxima limpieza visual) */}
       <div
         ref={tableContainerRef}
-        className="overflow-auto max-h-[72vh] rounded-2xl border border-[#D7E0EB] bg-white shadow-2xs scroll-smooth"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className={`overflow-auto scroll-smooth ${
+          isFullScreen
+            ? "flex-1 bg-white"
+            : "max-h-[72vh] rounded-2xl border border-[#D7E0EB] bg-white shadow-2xs"
+        }`}
       >
-        <table className="w-full border-separate border-spacing-0 table-fixed">
+        <table
+          style={{ zoom: zoomScale }}
+          className="w-full border-separate border-spacing-0 table-fixed"
+        >
           <thead>
             <tr>
               <th className="w-20 sticky top-0 left-0 z-30 bg-[#1E293B] text-white/90 text-xs font-bold uppercase py-3.5 px-2 text-center border-r border-white/10">
@@ -847,7 +934,8 @@ export default function BookingCalendar({
         </table>
       </div>
 
-      {/* Controles y Leyenda al Pie del Calendario (img1 reubicado al pie para calendario ultra-limpio) */}
+      {/* Controles y Leyenda al Pie del Calendario (Oculto en pantalla completa móvil para máximo campo visual) */}
+      {!isFullScreen && (
       <div className="mt-4 space-y-3">
         {/* Fila 1: Navegación de Meses, Salto Rápido y Selector de Rango */}
         <div className="p-3.5 rounded-2xl bg-[#EFEFEF]/80 border border-[#D7E0EB] flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -979,6 +1067,7 @@ export default function BookingCalendar({
           </div>
         </div>
       </div>
+      )}
 
       {selectedBooking && (
         <BookingModal

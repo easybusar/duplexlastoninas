@@ -825,17 +825,27 @@ function ReservarContent() {
                 </p>
 
                 <div className="mt-5 pt-4 border-t border-[#D7E0EB] space-y-2.5 text-xs sm:text-sm">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-baseline">
                     <span className="text-[#5A697D]">Check-in</span>
-                    <strong className="text-[#1E293B]">
-                      {formatDateDDMMAAAA(selectedCheckIn)}
-                    </strong>
+                    <div className="text-right">
+                      <strong className="text-[#1E293B] block">
+                        {formatDateDDMMAAAA(selectedCheckIn)}
+                      </strong>
+                      <span className="text-[11px] font-semibold text-[#5A697D]">
+                        Desde las 14:00 hs
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-baseline">
                     <span className="text-[#5A697D]">Check-out</span>
-                    <strong className="text-[#1E293B]">
-                      {formatDateDDMMAAAA(selectedCheckOut)}
-                    </strong>
+                    <div className="text-right">
+                      <strong className="text-[#1E293B] block">
+                        {formatDateDDMMAAAA(selectedCheckOut)}
+                      </strong>
+                      <span className="text-[11px] font-semibold text-[#5A697D]">
+                        Hasta las 10:00 hs
+                      </span>
+                    </div>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#5A697D]">Duración</span>
@@ -909,8 +919,8 @@ function ReservarContent() {
               Gracias <strong>{guestData.name}</strong>
               {guestData.residence ? ` (${guestData.residence})` : ""}. Registramos tu reserva para{" "}
               <strong>{selectedPropertyData?.name}</strong> del{" "}
-              <strong>{formatDateDDMMAAAA(selectedCheckIn)}</strong> al{" "}
-              <strong>{formatDateDDMMAAAA(selectedCheckOut)}</strong>.
+              <strong>{formatDateDDMMAAAA(selectedCheckIn)}</strong> (desde las 14:00 hs) al{" "}
+              <strong>{formatDateDDMMAAAA(selectedCheckOut)}</strong> (hasta las 10:00 hs).
             </p>
 
             {pricing && (

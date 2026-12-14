@@ -1212,13 +1212,13 @@ export default function CuidadorDashboard() {
             onBack={() => setTab("arrivals")}
           />
         ) : tab === "calendar" ? (
-          <div className="rounded-[1.75rem] md:rounded-[2.5rem] bg-white p-5 sm:p-8 border border-[#D7E0EB]">
-            <BookingCalendar
-              bookings={allBookings}
-              onDeleteBooking={handleDelete}
-              onStatusUpdateBooking={handleStatusUpdate}
-            />
-          </div>
+          <BookingCalendar
+            bookings={allBookings}
+            onDeleteBooking={handleDelete}
+            onStatusUpdateBooking={handleStatusUpdate}
+            isFullScreen={true}
+            onCloseFullScreen={() => setTab("arrivals")}
+          />
         ) : (
           <div>
             {/* Header del filtro seleccionado */}

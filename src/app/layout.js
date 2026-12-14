@@ -1,17 +1,21 @@
-import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const plusJakarta = localFont({
+  src: [
+    { path: "./fonts/plus-jakarta-sans-latin.woff2", weight: "400 800", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-ext.woff2", weight: "400 800", style: "normal" },
+  ],
   variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
-const outfit = Outfit({
-  subsets: ["latin"],
+const outfit = localFont({
+  src: [
+    { path: "./fonts/outfit-latin.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/outfit-latin-ext.woff2", weight: "400 900", style: "normal" },
+  ],
   variable: "--font-outfit",
-  weight: ["400", "500", "600", "700", "800", "900"],
   display: "swap",
 });
 
@@ -331,7 +335,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className={`${plusJakarta.className} antialiased bg-white text-slate-900 selection:bg-sky-500 selection:text-white`}>
+      <body className={`${plusJakarta.variable} ${outfit.variable} ${plusJakarta.className} antialiased bg-white text-slate-900 selection:bg-sky-500 selection:text-white`}>
         {children}
       </body>
     </html>
