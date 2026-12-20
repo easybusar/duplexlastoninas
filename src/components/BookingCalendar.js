@@ -97,196 +97,205 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-md w-full border border-[#D7E0EB] shadow-2xl"
+        className="bg-white rounded-[1.5rem] sm:rounded-[2rem] max-w-md w-full border border-[#D7E0EB] shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden"
       >
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            {booking.status === "confirmed" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/90 shadow-2xs">
-                <span className="relative flex size-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+        {/* Header Fijo */}
+        <div className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4 border-b border-[#EFEFEF] bg-white">
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center gap-2">
+              {booking.status === "confirmed" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/90 shadow-2xs">
+                  <span className="relative flex size-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+                  </span>
+                  <span>Confirmada</span>
                 </span>
-                <span>Confirmada</span>
-              </span>
-            ) : (
-              <span
-                style={{ backgroundColor: status.bg }}
-                className="rounded-full px-3.5 py-1 text-xs font-bold text-white shadow-2xs"
-              >
-                {status.label}
-              </span>
-            )}
-            {bookingColor && (
-              <span
-                style={{ backgroundColor: bookingColor.bg }}
-                className="size-3.5 rounded-full inline-block border border-white shadow-2xs"
-                title={`Color asignado en calendario: ${bookingColor.name}`}
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar detalle"
-            className="size-8 rounded-full bg-[#EFEFEF] flex items-center justify-center text-[#5A697D] hover:text-[#1E293B] cursor-pointer"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <h2 className="text-2xl font-semibold text-[#1E293B]">{guestName}</h2>
-        <p className="text-xs sm:text-sm text-[#5A697D] flex items-center gap-1.5 mt-1 mb-5">
-          <Home className="size-4 text-[#1E293B]" />
-          <span>
-            {prop?.name || booking.propertyId} · {booking.guests || 1} personas
-          </span>
-        </p>
-
-        <div className="grid grid-cols-2 gap-3 mb-5 text-xs">
-          <div className="rounded-xl bg-[#EFEFEF]/70 p-3 border border-[#D7E0EB]">
-            <span className="text-[#5A697D] block font-medium">Check-in (14:00 hs)</span>
-            <strong className="text-[#1E293B] text-sm block mt-0.5">
-              {formatDateDDMMAAAA(checkIn)}
-            </strong>
-          </div>
-          <div className="rounded-xl bg-[#EFEFEF]/70 p-3 border border-[#D7E0EB]">
-            <span className="text-[#5A697D] block font-medium">Check-out (10:00 hs)</span>
-            <strong className="text-[#1E293B] text-sm block mt-0.5">
-              {formatDateDDMMAAAA(checkOut)}
-            </strong>
-          </div>
-          <div className="rounded-xl bg-[#EFEFEF]/70 p-3 border border-[#D7E0EB]">
-            <span className="text-[#5A697D] block font-medium">Teléfono</span>
-            <strong className="text-[#1E293B] block mt-0.5">{guestPhone || "—"}</strong>
-          </div>
-          <div className="rounded-xl bg-[#EFEFEF]/70 p-3 border border-[#D7E0EB] overflow-hidden">
-            <span className="text-[#5A697D] block font-medium">Residencia</span>
-            <strong className="text-[#1E293B] truncate block mt-0.5" title={guestResidence}>
-              {guestResidence}
-            </strong>
-          </div>
-        </div>
-
-        {/* Desglose de Pagos: Total, Seña Abonada y Saldo */}
-        <div className="rounded-2xl bg-[#E7EEF5]/70 p-4 border border-[#D7E0EB] grid grid-cols-3 gap-2 items-center mb-4">
-          <div>
-            <span className="text-[11px] text-[#5A697D] block font-medium">Total Estadía</span>
-            <strong className="text-base sm:text-lg font-bold text-[#1E293B] block mt-0.5">
-              ${totalAmount.toLocaleString("es-AR")}
-            </strong>
-          </div>
-          <div>
-            <span className="text-[11px] text-[#5A697D] block font-medium">Abonado / Seña</span>
-            <strong className="text-base sm:text-lg font-bold text-emerald-700 block mt-0.5">
-              ${depositPaid.toLocaleString("es-AR")}
-            </strong>
-          </div>
-          <div className="text-right">
-            <span className="text-[11px] text-[#5A697D] block font-medium">Saldo Pendiente</span>
-            <strong
-              className={`text-base sm:text-lg font-bold block mt-0.5 ${
-                pendingAmount > 0 ? "text-amber-700" : "text-emerald-700 font-bold"
-              }`}
-            >
-              {pendingAmount > 0
-                ? `$${pendingAmount.toLocaleString("es-AR")}`
-                : "Pagado ✓"}
-            </strong>
-          </div>
-        </div>
-
-        {/* Historial Detallado de Pagos con Fecha */}
-        {payments.length > 0 && (
-          <div className="rounded-2xl bg-white border border-[#D7E0EB] p-3.5 mb-4 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
-                <Receipt className="size-3.5 text-[#1E293B]" />
-                <span>Historial de Pagos ({payments.length})</span>
-              </span>
-              {pendingAmount <= 0 && totalAmount > 0 && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
-                  <CheckCircle2 className="size-3" />
-                  100% Saldado
+              ) : (
+                <span
+                  style={{ backgroundColor: status.bg }}
+                  className="rounded-full px-3 py-1 text-xs font-bold text-white shadow-2xs"
+                >
+                  {status.label}
                 </span>
               )}
+              {bookingColor && (
+                <span
+                  style={{ backgroundColor: bookingColor.bg }}
+                  className="size-3.5 rounded-full inline-block border border-white shadow-2xs"
+                  title={`Color asignado en calendario: ${bookingColor.name}`}
+                />
+              )}
             </div>
-            <div className="space-y-1.5">
-              {payments.map((p, idx) => (
-                <div
-                  key={p.id || idx}
-                  className="flex flex-wrap items-center justify-between gap-1.5 p-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200/70 text-xs"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-700 text-[11px] flex items-center gap-1 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
-                      <Calendar className="size-2.5 text-slate-500" />
-                      {formatDateDDMMAAAA(p.date)}
-                    </span>
-                    <span className="font-bold text-emerald-700 tabular-nums">
-                      +${Number(p.amount).toLocaleString("es-AR")}
-                    </span>
-                    <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                      {p.method || "Transferencia"}
-                    </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar detalle"
+              className="size-8 rounded-full bg-[#EFEFEF] flex items-center justify-center text-[#5A697D] hover:text-[#1E293B] cursor-pointer shrink-0"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-semibold text-[#1E293B] leading-tight truncate">
+            {guestName}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#5A697D] flex items-center gap-1.5 mt-1">
+            <Home className="size-4 text-[#1E293B] shrink-0" />
+            <span className="truncate">
+              {prop?.name || booking.propertyId} · {booking.guests || 1} personas
+            </span>
+          </p>
+        </div>
+
+        {/* Cuerpo Scrolleable */}
+        <div className="flex-1 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4 space-y-3.5">
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="rounded-xl bg-[#EFEFEF]/70 p-2.5 sm:p-3 border border-[#D7E0EB]">
+              <span className="text-[#5A697D] block font-medium text-[11px]">Check-in (14:00 hs)</span>
+              <strong className="text-[#1E293B] text-xs sm:text-sm block mt-0.5">
+                {formatDateDDMMAAAA(checkIn)}
+              </strong>
+            </div>
+            <div className="rounded-xl bg-[#EFEFEF]/70 p-2.5 sm:p-3 border border-[#D7E0EB]">
+              <span className="text-[#5A697D] block font-medium text-[11px]">Check-out (10:00 hs)</span>
+              <strong className="text-[#1E293B] text-xs sm:text-sm block mt-0.5">
+                {formatDateDDMMAAAA(checkOut)}
+              </strong>
+            </div>
+            <div className="rounded-xl bg-[#EFEFEF]/70 p-2.5 sm:p-3 border border-[#D7E0EB]">
+              <span className="text-[#5A697D] block font-medium text-[11px]">Teléfono</span>
+              <strong className="text-[#1E293B] block mt-0.5 truncate">{guestPhone || "—"}</strong>
+            </div>
+            <div className="rounded-xl bg-[#EFEFEF]/70 p-2.5 sm:p-3 border border-[#D7E0EB] overflow-hidden">
+              <span className="text-[#5A697D] block font-medium text-[11px]">Residencia</span>
+              <strong className="text-[#1E293B] truncate block mt-0.5" title={guestResidence}>
+                {guestResidence}
+              </strong>
+            </div>
+          </div>
+
+          {/* Desglose de Pagos: Total, Seña Abonada y Saldo */}
+          <div className="rounded-2xl bg-[#E7EEF5]/70 p-3.5 border border-[#D7E0EB] grid grid-cols-3 gap-2 items-center">
+            <div>
+              <span className="text-[11px] text-[#5A697D] block font-medium">Total Estadía</span>
+              <strong className="text-sm sm:text-base font-bold text-[#1E293B] block mt-0.5 tabular-nums">
+                ${totalAmount.toLocaleString("es-AR")}
+              </strong>
+            </div>
+            <div>
+              <span className="text-[11px] text-[#5A697D] block font-medium">Abonado / Seña</span>
+              <strong className="text-sm sm:text-base font-bold text-emerald-700 block mt-0.5 tabular-nums">
+                ${depositPaid.toLocaleString("es-AR")}
+              </strong>
+            </div>
+            <div className="text-right">
+              <span className="text-[11px] text-[#5A697D] block font-medium">Saldo Pendiente</span>
+              <strong
+                className={`text-sm sm:text-base font-bold block mt-0.5 tabular-nums ${
+                  pendingAmount > 0 ? "text-amber-700" : "text-emerald-700 font-bold"
+                }`}
+              >
+                {pendingAmount > 0
+                  ? `$${pendingAmount.toLocaleString("es-AR")}`
+                  : "Pagado ✓"}
+              </strong>
+            </div>
+          </div>
+
+          {/* Historial Detallado de Pagos con Fecha */}
+          {payments.length > 0 && (
+            <div className="rounded-2xl bg-white border border-[#D7E0EB] p-3 shadow-2xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
+                  <Receipt className="size-3.5 text-[#1E293B]" />
+                  <span>Historial de Pagos ({payments.length})</span>
+                </span>
+                {pendingAmount <= 0 && totalAmount > 0 && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                    <CheckCircle2 className="size-3" />
+                    100% Saldado
+                  </span>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                {payments.map((p, idx) => (
+                  <div
+                    key={p.id || idx}
+                    className="flex flex-wrap items-center justify-between gap-1.5 p-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200/70 text-xs"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-700 text-[11px] flex items-center gap-1 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+                        <Calendar className="size-2.5 text-slate-500" />
+                        {formatDateDDMMAAAA(p.date)}
+                      </span>
+                      <span className="font-bold text-emerald-700 tabular-nums">
+                        +${Number(p.amount).toLocaleString("es-AR")}
+                      </span>
+                      <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                        {p.method || "Transferencia"}
+                      </span>
+                    </div>
+                    {p.notes && (
+                      <span className="text-[10px] text-slate-500 font-medium italic">
+                        {p.notes}
+                      </span>
+                    )}
                   </div>
-                  {p.notes && (
-                    <span className="text-[10px] text-slate-500 font-medium italic">
-                      {p.notes}
-                    </span>
-                  )}
-                </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Observaciones / Comentarios Internos */}
+          {notes && (
+            <div className="rounded-2xl bg-amber-50/90 border border-amber-200/90 p-3 text-xs">
+              <span className="font-bold text-amber-900 block uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
+                <Sparkles className="size-3.5 text-amber-700" />
+                Observaciones / Comentarios:
+              </span>
+              <p className="text-amber-950 font-medium whitespace-pre-wrap">{notes}</p>
+            </div>
+          )}
+
+          {/* Status switcher */}
+          <div>
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5A697D] mb-1.5">
+              Actualizar Estado
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: "pending", label: "Pendiente" },
+                { id: "confirmed", label: "Confirmada" },
+                { id: "checked_in", label: "En Estadía" },
+                { id: "completed", label: "Completada" },
+                { id: "cancelled", label: "Cancelada" },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => handleStatusChange(st.id)}
+                  disabled={loading}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    booking.status === st.id
+                      ? "bg-[#1E293B] text-white shadow-2xs"
+                      : "bg-[#EFEFEF] text-[#5A697D] hover:text-[#1E293B]"
+                  }`}
+                >
+                  {st.label}
+                </button>
               ))}
             </div>
           </div>
-        )}
-
-        {/* Observaciones / Comentarios Internos */}
-        {notes && (
-          <div className="rounded-2xl bg-amber-50/90 border border-amber-200/90 p-3.5 mb-5 text-xs">
-            <span className="font-bold text-amber-900 block uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-amber-700" />
-              Observaciones / Comentarios:
-            </span>
-            <p className="text-amber-950 font-medium whitespace-pre-wrap">{notes}</p>
-          </div>
-        )}
-
-        {/* Status switcher */}
-        <div className="mb-5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5A697D] mb-2">
-            Actualizar Estado
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { id: "pending", label: "Pendiente" },
-              { id: "confirmed", label: "Confirmada" },
-              { id: "checked_in", label: "En Estadía" },
-              { id: "completed", label: "Completada" },
-              { id: "cancelled", label: "Cancelada" },
-            ].map((st) => (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => handleStatusChange(st.id)}
-                disabled={loading}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  booking.status === st.id
-                    ? "bg-[#1E293B] text-white shadow-2xs"
-                    : "bg-[#EFEFEF] text-[#5A697D] hover:text-[#1E293B]"
-                }`}
-              >
-                {st.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="space-y-2.5">
+        {/* Footer Fijo con Acciones */}
+        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#EFEFEF] bg-white space-y-2">
           {guestPhone && (
             <a
               href={`https://wa.me/${guestPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
@@ -294,60 +303,62 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
+              className="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <MessageCircle className="size-4" />
               <span>Contactar por WhatsApp</span>
             </a>
           )}
 
-          {onEditBooking && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEditBooking(booking);
-              }}
-              className="w-full py-2.5 rounded-xl border border-[#D7E0EB] bg-[#F8FAFC] hover:bg-[#E7EEF5] text-[#1E293B] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-2xs transition-colors"
-            >
-              <Edit3 className="size-4 text-[#1E293B]" />
-              <span>Editar Reserva</span>
-            </button>
-          )}
+          <div className={`grid gap-2 ${onEditBooking ? "grid-cols-2" : "grid-cols-1"}`}>
+            {onEditBooking && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEditBooking(booking);
+                }}
+                className="w-full py-2 rounded-xl border border-[#D7E0EB] bg-[#F8FAFC] hover:bg-[#E7EEF5] text-[#1E293B] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
+              >
+                <Edit3 className="size-3.5 text-[#1E293B]" />
+                <span>Editar</span>
+              </button>
+            )}
 
-          {!confirmDelete ? (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Trash2 className="size-3.5" />
-              <span>Eliminar Reserva</span>
-            </button>
-          ) : (
-            <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-center">
-              <p className="text-xs font-bold text-red-800 mb-2">
-                ¿Confirmás eliminar esta reserva?
-              </p>
-              <div className="flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#D7E0EB] text-xs font-semibold cursor-pointer"
-                >
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={loading}
-                  className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold cursor-pointer"
-                >
-                  {loading ? "Eliminando..." : "Sí, eliminar"}
-                </button>
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="w-full py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Eliminar</span>
+              </button>
+            ) : (
+              <div className="rounded-xl bg-red-50 border border-red-200 p-2 flex items-center justify-between gap-1.5 col-span-full">
+                <span className="text-[11px] font-bold text-red-800 pl-1">
+                  ¿Eliminar reserva?
+                </span>
+                <div className="flex gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#D7E0EB] text-[11px] font-semibold cursor-pointer"
+                  >
+                    No
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={loading}
+                    className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    {loading ? "..." : "Sí"}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -889,6 +900,7 @@ export default function BookingCalendar({
                       const color = bookingColorMap[info.booking.id] || CONTRAST_PALETTE[0];
                       const isNameDay = bookingNameDayMap[info.booking.id] === cellDateStr;
                       const guestName = (info.booking.guestName || info.booking.guest_name || "").trim().split(" ")[0];
+                      const guestResidence = (info.booking.guestResidence || info.booking.guest_residence || "").trim();
                       const inDate = info.booking.checkIn || info.booking.check_in || "";
                       const outDate = info.booking.checkOut || info.booking.check_out || "";
                       const continuesFromYesterday = inDate < cellDateStr;
@@ -908,12 +920,19 @@ export default function BookingCalendar({
                             } ${
                               !continuesToTomorrow ? "rounded-b-lg" : "rounded-b-none"
                             }`}
-                            title={`${info.booking.guestName || info.booking.guest_name} - En estadía (${formatDateDDMMAAAA(inDate)} al ${formatDateDDMMAAAA(outDate)})`}
+                            title={`${info.booking.guestName || info.booking.guest_name}${guestResidence ? ` (${guestResidence})` : ""} - En estadía (${formatDateDDMMAAAA(inDate)} al ${formatDateDDMMAAAA(outDate)})`}
                           >
                             {isNameDay && (
-                              <span className="text-sm sm:text-base font-black tracking-wider uppercase text-white drop-shadow-md select-none truncate px-1">
-                                {guestName}
-                              </span>
+                              <div className="flex flex-col items-center justify-center max-w-full px-1 leading-tight">
+                                <span className="text-sm sm:text-base font-black tracking-wider uppercase text-white drop-shadow-md select-none truncate max-w-full">
+                                  {guestName}
+                                </span>
+                                {guestResidence && guestResidence !== "No especificado" && (
+                                  <span className="text-[9px] sm:text-[10px] font-semibold tracking-wide uppercase text-white/85 drop-shadow-xs select-none truncate max-w-full">
+                                    {guestResidence}
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </div>
                         </td>

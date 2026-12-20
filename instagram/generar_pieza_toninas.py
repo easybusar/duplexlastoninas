@@ -83,12 +83,12 @@ def font_faces_css(fonts_dir):
 def auto_word_font_size(word, max_px=152, canvas_w=1080):
     n = max(1, len(word.strip()))
     if n <= 6:
-        return min(max_px, 156)
+        return min(max_px, 152)
     if n <= 8:
-        return min(max_px, 138)
+        return min(max_px, 132)
     if n <= 10:
-        return min(max_px, 124)
-    return max(84, int((canvas_w - 140) / (n * 0.64)))
+        return min(max_px, 114)
+    return min(104, max(72, int((canvas_w - 170) / (n * 0.78))))
 
 
 def render_html_via_chrome(chrome_bin, html_str, out_png, width, height, transparent=False):
@@ -391,7 +391,7 @@ html, body {{ width: 1080px; height: 1350px; overflow: hidden; font-family: 'PJS
   </div>
   <div class="foot">
     <span>CALLE 12 Nº 495 · LAS TONINAS</span>
-    <span>{html.escape(web)}</span>
+    <span style="text-transform:none;letter-spacing:0.08em;">{html.escape(web)}</span>
   </div>
 </div></body></html>"""
 

@@ -674,7 +674,19 @@ function FinanzasCuidadorSection({
       </div>
 
       {/* Grid de Métricas */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="col-span-2 sm:col-span-1 rounded-[1.5rem] bg-white/95 backdrop-blur-sm p-4 sm:p-5 border-2 border-[#1E293B]/15 shadow-2xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#5A697D]">
+            Total General Estadías
+          </div>
+          <div className="mt-2 text-xl sm:text-2xl font-extrabold text-[#1E293B] tabular-nums">
+            {mask(totalRevenue)}
+          </div>
+          <div className="text-[10px] text-[#5A697D] mt-1">
+            Cobrado + Saldo ({bookings.length} reservas)
+          </div>
+        </div>
+
         <div className="rounded-[1.5rem] bg-white/90 backdrop-blur-sm p-4 sm:p-5 border border-[#D7E0EB] shadow-2xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#5A697D]">
             Total Cobrado / Señas
