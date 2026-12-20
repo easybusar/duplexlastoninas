@@ -64,7 +64,6 @@ function dateStr(year, month, day) {
 function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBooking, onPayBalance, bookingColor }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmPayBalance, setConfirmPayBalance] = useState(false);
-  const [payMethod, setPayMethod] = useState("cash");
   const [loading, setLoading] = useState(false);
 
   if (!booking) return null;
@@ -98,11 +97,11 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
     setLoading(false);
   };
 
-  const handleConfirmPayBalance = async () => {
+  const handleConfirmPayBalance = async (selectedMethod) => {
     if (!onPayBalance || pendingAmount <= 0) return;
     setLoading(true);
     try {
-      await onPayBalance(booking.id, pendingAmount, payMethod);
+      await onPayBalance(booking.id, pendingAmount, selectedMethod);
       setConfirmPayBalance(false);
     } finally {
       setLoading(false);
@@ -277,67 +276,8 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
             </div>
           )}
 
-          {/* Control exclusivo Cuidador: PAGO SALDO con confirmación y medio de pago | En Admin: Actualizar Estado */}
-          {onPayBalance ? (
-            <div>
-              {pendingAmount > 0 ? (
-                !confirmPayBalance ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmPayBalance(true)}
-                    disabled={loading}
-                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
-                  >
-                    <Wallet className="size-4" />
-                    <span>PAGO SALDO (${pendingAmount.toLocaleString("es-AR")})</span>
-                  </button>
-                ) : (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2.5">
-                    <div className="text-xs font-bold text-emerald-950">
-                      ¿Confirmás el cobro de ${pendingAmount.toLocaleString("es-AR")} y marcar ingreso En Estadía?
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
-                        Medio de Pago
-                      </label>
-                      <select
-                        value={payMethod}
-                        onChange={(e) => setPayMethod(e.target.value)}
-                        className="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E293B]"
-                      >
-                        <option value="cash">Efectivo en Recepción</option>
-                        <option value="transfer">Transferencia Bancaria</option>
-                        <option value="mercadopago">Mercado Pago / CVU</option>
-                      </select>
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmPayBalance(false)}
-                        disabled={loading}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-[#D7E0EB] text-xs font-semibold text-[#1E293B] cursor-pointer"
-                      >
-                        No
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleConfirmPayBalance}
-                        disabled={loading}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                      >
-                        {loading ? "Registrando..." : "Sí, cobrar"}
-                      </button>
-                    </div>
-                  </div>
-                )
-              ) : (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600" />
-                  <span>Saldo 100% Cobrado</span>
-                </div>
-              )}
-            </div>
-          ) : (
+          {/* En Admin: Actualizar Estado (en Cuidador, PAGO SALDO va fijo arriba de WhatsApp) */}
+          {!onPayBalance && (
             <div>
               <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5A697D] mb-1.5">
                 Actualizar Estado
@@ -371,6 +311,58 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
 
         {/* Footer Fijo con Acciones */}
         <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#EFEFEF] bg-white space-y-2">
+          {/* Control exclusivo Cuidador fijo encima de WhatsApp: PAGO SALDO -> EFECTIVO / TRANSFERENCIA */}
+          {onPayBalance && (
+            <div>
+              {pendingAmount > 0 ? (
+                !confirmPayBalance ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmPayBalance(true)}
+                    disabled={loading}
+                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
+                  >
+                    <Wallet className="size-4" />
+                    <span>PAGO SALDO (${pendingAmount.toLocaleString("es-AR")})</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmPayBalance("cash")}
+                      disabled={loading}
+                      className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold tracking-wide cursor-pointer shadow-xs transition-colors disabled:opacity-60"
+                    >
+                      {loading ? "..." : "EFECTIVO"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmPayBalance("transfer")}
+                      disabled={loading}
+                      className="flex-1 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] text-white text-xs font-bold tracking-wide cursor-pointer shadow-xs transition-colors disabled:opacity-60"
+                    >
+                      {loading ? "..." : "TRANSFERENCIA"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmPayBalance(false)}
+                      disabled={loading}
+                      aria-label="Cancelar cobro"
+                      className="size-9 rounded-xl border border-[#D7E0EB] bg-[#EFEFEF] text-[#5A697D] hover:text-[#1E293B] flex items-center justify-center shrink-0 cursor-pointer"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                )
+              ) : (
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 py-2 px-3 text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  <span>Saldo 100% Cobrado</span>
+                </div>
+              )}
+            </div>
+          )}
+
           {guestPhone && (
             <a
               href={`https://wa.me/${guestPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
