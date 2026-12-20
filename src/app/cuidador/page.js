@@ -958,6 +958,11 @@ export default function CuidadorDashboard() {
     );
   };
 
+  const handlePayBalanceFromCalendar = async (bookingId, amount, method) => {
+    await handlePayment(bookingId, amount, method);
+    await handleStatusUpdate(bookingId, "checked_in");
+  };
+
   const handleSaveExpense = async (expenseData) => {
     const created = await createExpense(expenseData);
     setExpenses((prev) => [created, ...prev]);
@@ -1228,6 +1233,7 @@ export default function CuidadorDashboard() {
             bookings={allBookings}
             onDeleteBooking={handleDelete}
             onStatusUpdateBooking={handleStatusUpdate}
+            onPayBalance={handlePayBalanceFromCalendar}
             isFullScreen={true}
             onCloseFullScreen={() => setTab("arrivals")}
           />

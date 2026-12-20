@@ -25,6 +25,7 @@ import {
   MessageCircle,
   Receipt,
   CheckCircle2,
+  Wallet,
 } from "lucide-react";
 
 const STATUS_THEME = {
@@ -60,8 +61,10 @@ function dateStr(year, month, day) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBooking, bookingColor }) {
+function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBooking, onPayBalance, bookingColor }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmPayBalance, setConfirmPayBalance] = useState(false);
+  const [payMethod, setPayMethod] = useState("cash");
   const [loading, setLoading] = useState(false);
 
   if (!booking) return null;
@@ -93,6 +96,17 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
     setLoading(true);
     if (onStatusUpdate) await onStatusUpdate(booking.id, newStatus);
     setLoading(false);
+  };
+
+  const handleConfirmPayBalance = async () => {
+    if (!onPayBalance || pendingAmount <= 0) return;
+    setLoading(true);
+    try {
+      await onPayBalance(booking.id, pendingAmount, payMethod);
+      setConfirmPayBalance(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -263,35 +277,96 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
             </div>
           )}
 
-          {/* Status switcher */}
-          <div>
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5A697D] mb-1.5">
-              Actualizar Estado
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { id: "pending", label: "Pendiente" },
-                { id: "confirmed", label: "Confirmada" },
-                { id: "checked_in", label: "En Estadía" },
-                { id: "completed", label: "Completada" },
-                { id: "cancelled", label: "Cancelada" },
-              ].map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => handleStatusChange(st.id)}
-                  disabled={loading}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    booking.status === st.id
-                      ? "bg-[#1E293B] text-white shadow-2xs"
-                      : "bg-[#EFEFEF] text-[#5A697D] hover:text-[#1E293B]"
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
+          {/* Control exclusivo Cuidador: PAGO SALDO con confirmación y medio de pago | En Admin: Actualizar Estado */}
+          {onPayBalance ? (
+            <div>
+              {pendingAmount > 0 ? (
+                !confirmPayBalance ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmPayBalance(true)}
+                    disabled={loading}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
+                  >
+                    <Wallet className="size-4" />
+                    <span>PAGO SALDO (${pendingAmount.toLocaleString("es-AR")})</span>
+                  </button>
+                ) : (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2.5">
+                    <div className="text-xs font-bold text-emerald-950">
+                      ¿Confirmás el cobro de ${pendingAmount.toLocaleString("es-AR")} y marcar ingreso En Estadía?
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
+                        Medio de Pago
+                      </label>
+                      <select
+                        value={payMethod}
+                        onChange={(e) => setPayMethod(e.target.value)}
+                        className="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E293B]"
+                      >
+                        <option value="cash">Efectivo en Recepción</option>
+                        <option value="transfer">Transferencia Bancaria</option>
+                        <option value="mercadopago">Mercado Pago / CVU</option>
+                      </select>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmPayBalance(false)}
+                        disabled={loading}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-[#D7E0EB] text-xs font-semibold text-[#1E293B] cursor-pointer"
+                      >
+                        No
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleConfirmPayBalance}
+                        disabled={loading}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                      >
+                        {loading ? "Registrando..." : "Sí, cobrar"}
+                      </button>
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  <span>Saldo 100% Cobrado</span>
+                </div>
+              )}
             </div>
-          </div>
+          ) : (
+            <div>
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5A697D] mb-1.5">
+                Actualizar Estado
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "pending", label: "Pendiente" },
+                  { id: "confirmed", label: "Confirmada" },
+                  { id: "checked_in", label: "En Estadía" },
+                  { id: "completed", label: "Completada" },
+                  { id: "cancelled", label: "Cancelada" },
+                ].map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => handleStatusChange(st.id)}
+                    disabled={loading}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      booking.status === st.id
+                        ? "bg-[#1E293B] text-white shadow-2xs"
+                        : "bg-[#EFEFEF] text-[#5A697D] hover:text-[#1E293B]"
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer Fijo con Acciones */}
@@ -370,6 +445,7 @@ export default function BookingCalendar({
   onDeleteBooking,
   onStatusUpdateBooking,
   onEditBooking,
+  onPayBalance = null,
   isFullScreen = false,
   onCloseFullScreen = null,
 }) {
@@ -1088,16 +1164,20 @@ export default function BookingCalendar({
       </div>
       )}
 
-      {selectedBooking && (
-        <BookingModal
-          booking={selectedBooking}
-          bookingColor={bookingColorMap[selectedBooking.id]}
-          onClose={() => setSelectedBooking(null)}
-          onDelete={onDeleteBooking}
-          onStatusUpdate={onStatusUpdateBooking}
-          onEditBooking={onEditBooking}
-        />
-      )}
+      {selectedBooking && (() => {
+        const liveBooking = bookings.find((b) => b.id === selectedBooking.id) || selectedBooking;
+        return (
+          <BookingModal
+            booking={liveBooking}
+            bookingColor={bookingColorMap[liveBooking.id]}
+            onClose={() => setSelectedBooking(null)}
+            onDelete={onDeleteBooking}
+            onStatusUpdate={onStatusUpdateBooking}
+            onEditBooking={onEditBooking}
+            onPayBalance={onPayBalance}
+          />
+        );
+      })()}
     </div>
   );
 }
