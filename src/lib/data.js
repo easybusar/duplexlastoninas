@@ -522,11 +522,17 @@ export function normalizeWhatsAppNumber(rawPhone) {
   if (!rawPhone) return defaultSiteSettings.whatsappNumber;
   let digits = String(rawPhone).replace(/\D/g, "");
   if (!digits) return defaultSiteSettings.whatsappNumber;
-  // Si el usuario ingresa 10 dígitos de Argentina (ej. 1123456789 o 2246123456), agregamos 549
+  // Quitar 0 inicial de discado nacional (ej: 01161308494 -> 1161308494)
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  // Quitar 15 luego de característica 11 (ej: 111561308494 -> 1161308494)
+  if (digits.length === 12 && digits.startsWith("1115")) {
+    digits = "11" + digits.slice(4);
+  }
+  // Si el usuario ingresa 10 dígitos de Argentina (ej. 1161308494 o 2246123456), agregamos 549
   if (digits.length === 10) {
     digits = "549" + digits;
-  } else if (digits.length === 11 && digits.startsWith("0")) {
-    digits = "549" + digits.slice(1);
   } else if (digits.length === 12 && digits.startsWith("54") && !digits.startsWith("549")) {
     digits = "549" + digits.slice(2);
   }

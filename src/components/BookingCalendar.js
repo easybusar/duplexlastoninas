@@ -9,6 +9,8 @@ import {
   getBookingColorMap,
   normalizeBookingPayments,
   getCleanNotes,
+  normalizeWhatsAppNumber,
+  getStoredSiteSettings,
 } from "@/lib/data";
 import {
   ChevronLeft,
@@ -363,19 +365,27 @@ function BookingModal({ booking, onClose, onDelete, onStatusUpdate, onEditBookin
             </div>
           )}
 
-          {guestPhone && (
-            <a
-              href={`https://wa.me/${guestPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
-                `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${prop?.name || "el complejo"}.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
-            >
-              <MessageCircle className="size-4" />
-              <span>Contactar por WhatsApp</span>
-            </a>
-          )}
+          {guestPhone && (() => {
+            const normalizedPhone = normalizeWhatsAppNumber(guestPhone);
+            const settings = getStoredSiteSettings();
+            const aliasText = settings?.paymentAlias || "RENE.LASTONINAS";
+            const holderText = settings?.paymentHolder || "";
+            const waText =
+              pendingAmount > 0
+                ? `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${prop?.name || "el complejo"}. Te paso el alias para abonar el saldo ($${pendingAmount.toLocaleString("es-AR")}):\nAlias: ${aliasText}${holderText ? `\nTitular: ${holderText}` : ""}`
+                : `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${prop?.name || "el complejo"}.\nAlias de pago: ${aliasText}`;
+            return (
+              <a
+                href={`https://wa.me/${normalizedPhone}?text=${encodeURIComponent(waText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
+              >
+                <MessageCircle className="size-4" />
+                <span>Contactar por WhatsApp</span>
+              </a>
+            );
+          })()}
 
           <div className={`grid gap-2 ${onEditBooking ? "grid-cols-2" : "grid-cols-1"}`}>
             {onEditBooking && (

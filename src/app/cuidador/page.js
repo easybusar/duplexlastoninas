@@ -21,6 +21,7 @@ import {
   getBookingColorMap,
   normalizeBookingPayments,
   getCleanNotes,
+  getStoredSiteSettings,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import BookingCalendar from "@/components/BookingCalendar";
@@ -103,9 +104,14 @@ function GuestCard({ booking, onCheckin, onPayment, timingType, color }) {
   const payments = normalizeBookingPayments(booking);
   const propName = booking.property?.name || booking.propertyId || "Dúplex";
   const cleanPhone = normalizeWhatsAppNumber(guestPhone);
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${propName}.`
-  )}`;
+  const siteSettings = getStoredSiteSettings();
+  const aliasText = siteSettings?.paymentAlias || "RENE.LASTONINAS";
+  const holderText = siteSettings?.paymentHolder || "";
+  const waText =
+    remaining > 0
+      ? `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${propName}. Te paso el alias para abonar el saldo ($${remaining.toLocaleString("es-AR")}):\nAlias: ${aliasText}${holderText ? `\nTitular: ${holderText}` : ""}`
+      : `¡Hola ${(guestName || "").trim()}! Te escribo desde Dúplex Las Toninas por tu reserva en ${propName}.\nAlias de pago: ${aliasText}`;
+  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`;
 
   const handlePayment = async () => {
     if (!payAmount || parseFloat(payAmount) <= 0) return;
