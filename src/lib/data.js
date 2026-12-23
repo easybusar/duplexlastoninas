@@ -357,13 +357,13 @@ export function getBookingsForProperty(propertyId) {
   return all.filter((b) => (b.propertyId || b.property_id) === propertyId);
 }
 
-export function isDateRangeAvailable(propertyId, checkIn, checkOut, excludeBookingId = null) {
-  const all = getStoredBookings();
+export function isDateRangeAvailable(propertyId, checkIn, checkOut, excludeBookingId = null, bookingsOverride = null) {
+  const all = Array.isArray(bookingsOverride) ? bookingsOverride : getStoredBookings();
   const bookings = all.filter((b) => {
     const pid = b.propertyId || b.property_id;
     if (pid !== propertyId) return false;
     if (excludeBookingId && b.id === excludeBookingId) return false;
-    return b.status === "confirmed" || b.status === "pending" || b.status === "checked_in";
+    return b.status !== "cancelled";
   });
 
   const startDate = new Date(checkIn);

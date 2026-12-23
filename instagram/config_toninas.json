@@ -33,9 +33,15 @@
   },
   "ingredientes_google_flow": {
     "playa_escolleras": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png",
+    "playa_bajada_madera": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg",
+    "playa_ancha_costa": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/02_playa_ancha_costa_norte.jpg",
     "frente_duplex": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX1.jpg",
-    "parrilla_individual": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/parrilla-asado.png",
-    "interior_duplex": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/DUPLEX/LT DUPLEX 13.jpg",
+    "frente_jardin_balcon": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/07_exterior_frente_jardin_balcon.jpg",
+    "patio_parrilla_duplex": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/06_duplex_patio_parrilla_ladrillo.jpg",
+    "terraza_parrilla_depto": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/04_depto_terraza_parrilla_ladrillo.jpg",
+    "parrilla_asado_closeup": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/parrilla-asado.png",
+    "interior_duplex": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/09_duplex_living_escalera.jpg",
+    "interior_depto_terraza": "/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/10_depto_cocina_comedor_terraza.jpg",
     "frente_departamento": "/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DEPARTAMENTO.jpg",
     "videos_reales": {
       "portada": "/Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4",
@@ -83,6 +89,8 @@
     "bandeja_entrada": "/Users/orl/IA/Antigravity/toninas-app/instagram/1_bandeja_entrada",
     "pendientes_aprobacion": "/Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion",
     "publicados": "/Users/orl/IA/Antigravity/toninas-app/instagram/3_publicados",
-    "content_js": "/Users/orl/IA/Antigravity/toninas-app/src/lib/content.js"
+    "content_js": "/Users/orl/IA/Antigravity/toninas-app/src/lib/content.js",
+    "google_photos_url": "https://photos.google.com/u/1/?hl=es",
+    "google_photos_account": "duplexlastoninas5@gmail.com"
   }
 }

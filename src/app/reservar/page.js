@@ -40,6 +40,7 @@ function ReservarContent() {
 
   const [propertiesList, setPropertiesList] = useState(properties);
   const [siteSettings, setSiteSettings] = useState(getStoredSiteSettings);
+  const [liveBookings, setLiveBookings] = useState(null);
   const [, setBookingsVersion] = useState(0);
 
   useEffect(() => {
@@ -57,7 +58,8 @@ function ReservarContent() {
       })
       .catch(() => {});
     getBookings()
-      .then(() => {
+      .then((data) => {
+        if (Array.isArray(data)) setLiveBookings(data);
         setBookingsVersion((v) => v + 1);
       })
       .catch(() => {});
@@ -119,7 +121,7 @@ function ReservarContent() {
       p.capacity >= selectedGuests &&
       selectedCheckIn &&
       selectedCheckOut &&
-      isDateRangeAvailable(p.id, selectedCheckIn, selectedCheckOut)
+      isDateRangeAvailable(p.id, selectedCheckIn, selectedCheckOut, null, liveBookings)
   );
 
   const selectedPropertyData = propertiesList.find((p) => p.id === selectedProperty);
@@ -128,8 +130,12 @@ function ReservarContent() {
       ? calculateStayPrice(selectedPropertyData, selectedCheckIn, selectedCheckOut, activeDepositPercentage)
       : null;
 
-  const handleStep1 = (e) => {
+  const handleStep1 = async (e) => {
     e.preventDefault();
+    try {
+      const fresh = await getBookings();
+      if (Array.isArray(fresh)) setLiveBookings(fresh);
+    } catch {}
     setStep(2);
   };
 
@@ -141,6 +147,16 @@ function ReservarContent() {
     e.preventDefault();
     setLoading(true);
     try {
+      const fresh = await getBookings();
+      if (Array.isArray(fresh)) setLiveBookings(fresh);
+      if (!isDateRangeAvailable(selectedProperty, selectedCheckIn, selectedCheckOut, null, fresh)) {
+        alert("Lo sentimos, esa unidad acaba de ser reservada para esas fechas. Por favor elegí otra unidad disponible.");
+        setSelectedProperty(null);
+        setStep(2);
+        setLoading(false);
+        return;
+      }
+
       const total = pricing?.total || 0;
       const adAttr = getStoredAdAttribution();
       const bookingSource = adAttr?.source ? adAttr.source : "web";
@@ -164,11 +180,12 @@ function ReservarContent() {
         currency: "ARS",
         unit: selectedPropertyData?.name || selectedProperty,
       });
+      setStep(4);
     } catch (err) {
       console.warn("Error creando reserva:", err);
+      alert("Hubo un error al registrar la reserva. Por favor intentá nuevamente o escribinos por WhatsApp.");
     } finally {
       setLoading(false);
-      setStep(4);
     }
   };
 

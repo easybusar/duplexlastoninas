@@ -54,7 +54,7 @@ export async function getSiteSettings() {
   const localSettings = getStoredSiteSettings();
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
     const { data, error } = await supabase
       .from("properties")
       .select("*")
@@ -129,7 +129,7 @@ export async function getProperties() {
   const localProps = getStoredProperties();
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
     const { data, error } = await supabase
       .from("properties")
       .select("*")
@@ -282,7 +282,7 @@ export async function getBookings(filters = {}) {
   // 1. Intentamos leer de Supabase si responde
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
 
     let query = supabase
       .from("bookings")
@@ -637,7 +637,7 @@ export async function getExpenses() {
   const local = getStoredExpenses();
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
     const { data, error } = await supabase
       .from("properties")
       .select("*")

@@ -99,11 +99,10 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
     if (!cIn || !cOut || cOut <= cIn) return true;
     const startDate = new Date(cIn);
     const endDate = new Date(cOut);
-    const activeStatuses = new Set(["confirmed", "pending", "checked_in"]);
     return !(bookings || []).some((b) => {
       const bPid = b.propertyId || b.property_id;
       if (bPid !== pid) return false;
-      if (!activeStatuses.has(b.status)) return false;
+      if (b.status === "cancelled") return false;
       const bStart = new Date(b.checkIn || b.check_in);
       const bEnd = new Date(b.checkOut || b.check_out);
       return startDate < bEnd && endDate > bStart;
