@@ -95,13 +95,13 @@ function ReservarContent() {
     50;
 
   const hasDates = Boolean(searchParams.get("checkIn") && searchParams.get("checkOut"));
-  const [step, setStep] = useState(hasDates ? 2 : 1);
-  const [selectedCheckIn, setSelectedCheckIn] = useState(searchParams.get("checkIn") || "");
-  const [selectedCheckOut, setSelectedCheckOut] = useState(searchParams.get("checkOut") || "");
-  const [selectedGuests, setSelectedGuests] = useState(parseInt(searchParams.get("guests") || "2", 10));
   const initialProp =
     searchParams.get("property") ||
     (searchParams.get("unit") === "Departamento" ? "depto-1" : null);
+  const [step, setStep] = useState(hasDates && initialProp ? 3 : hasDates ? 2 : 1);
+  const [selectedCheckIn, setSelectedCheckIn] = useState(searchParams.get("checkIn") || "");
+  const [selectedCheckOut, setSelectedCheckOut] = useState(searchParams.get("checkOut") || "");
+  const [selectedGuests, setSelectedGuests] = useState(parseInt(searchParams.get("guests") || "2", 10));
   const [selectedProperty, setSelectedProperty] = useState(initialProp);
   const [guestData, setGuestData] = useState({
     name: "",
@@ -781,6 +781,41 @@ function ReservarContent() {
                       {copiedCvu ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
                       <span>{copiedCvu ? "CVU Copiado" : "Copiar CVU"}</span>
                     </button>
+                  </div>
+
+                  {/* Accesos Directos a Billeteras Virtuales (Copia Alias automáticamente y abre la app) */}
+                  <div className="bg-white rounded-xl p-4 border border-[#D7E0EB] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E293B]">
+                        Pagar desde tu billetera (copia el Alias automáticamente)
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { name: "Mercado Pago", href: "https://www.mercadopago.com.ar/home", bg: "bg-[#009EE3] hover:bg-[#0089C7] text-white" },
+                        { name: "MODO", href: "https://www.modo.com.ar/", bg: "bg-[#15803D] hover:bg-[#166534] text-white" },
+                        { name: "Ualá", href: "https://www.uala.com.ar/", bg: "bg-[#E11D48] hover:bg-[#BE123C] text-white" },
+                        { name: "Naranja X", href: "https://www.naranjax.com/", bg: "bg-[#EA580C] hover:bg-[#C2410C] text-white" },
+                      ].map((wallet) => (
+                        <a
+                          key={wallet.name}
+                          href={wallet.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => {
+                            try {
+                              navigator.clipboard.writeText(activePaymentAlias);
+                              setCopiedAlias(true);
+                              setTimeout(() => setCopiedAlias(false), 3000);
+                            } catch {}
+                          }}
+                          className={`rounded-xl px-3 py-2 text-xs font-bold text-center transition-colors shadow-2xs flex items-center justify-center gap-1 ${wallet.bg}`}
+                        >
+                          <span>{wallet.name}</span>
+                          <ArrowUpRight className="size-3.5 shrink-0" />
+                        </a>
+                      ))}
+                    </div>
                   </div>
 
                   <p className="pt-1 text-xs text-[#5A697D] leading-relaxed">

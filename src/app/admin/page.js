@@ -71,6 +71,8 @@ import {
   Sparkles,
   Receipt,
   Lock,
+  Copy,
+  Users,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -1387,6 +1389,123 @@ function DashboardSection({
   const [usdRate, setUsdRate] = useState(() => getCachedUsdRate());
   const [hoveredMonthIdx, setHoveredMonthIdx] = useState(null);
 
+  // Cotizador Rápido para Consultas por WhatsApp + Previsualización en vivo en el Calendario
+  const [quoteCheckIn, setQuoteCheckIn] = useState("");
+  const [quoteCheckOut, setQuoteCheckOut] = useState("");
+  const [quotePropertyId, setQuotePropertyId] = useState(
+    propertiesList[0]?.id || "duplex-1"
+  );
+  const [quoteGuests, setQuoteGuests] = useState(4);
+  const [quoteClientPhone, setQuoteClientPhone] = useState("");
+  const [copiedQuote, setCopiedQuote] = useState(false);
+
+  const quoteHasValidDates = Boolean(
+    quoteCheckIn && quoteCheckOut && quoteCheckOut > quoteCheckIn
+  );
+
+  // Evaluar conflictos y disponibilidad por unidad en vivo contra bookings reales
+  const quoteAvailability = useMemo(() => {
+    if (!quoteHasValidDates) return { byProp: {}, availableProps: [], conflict: null };
+    const start = new Date(quoteCheckIn);
+    const end = new Date(quoteCheckOut);
+    const active = (bookings || []).filter((b) => b.status !== "cancelled");
+
+    const byProp = {};
+    const availableProps = [];
+
+    propertiesList.forEach((p) => {
+      const colliding = active.find((b) => {
+        const pid = b.propertyId || b.property_id;
+        if (pid !== p.id) return false;
+        const bStart = new Date(b.checkIn || b.check_in);
+        const bEnd = new Date(b.checkOut || b.check_out);
+        return start < bEnd && end > bStart;
+      });
+      byProp[p.id] = { available: !colliding, colliding: colliding || null };
+      if (!colliding && p.capacity >= quoteGuests) {
+        availableProps.push(p);
+      }
+    });
+
+    return {
+      byProp,
+      availableProps,
+      conflict: byProp[quotePropertyId]?.colliding || null,
+    };
+  }, [quoteHasValidDates, quoteCheckIn, quoteCheckOut, quotePropertyId, quoteGuests, bookings, propertiesList]);
+
+  const quoteSelectedProp = propertiesList.find((p) => p.id === quotePropertyId) || propertiesList[0];
+
+  const quotePricing = useMemo(() => {
+    if (!quoteHasValidDates || !quoteSelectedProp) return null;
+    return calculateStayPrice(
+      quoteSelectedProp,
+      quoteCheckIn,
+      quoteCheckOut,
+      siteSettings?.depositPercentage || 50
+    );
+  }, [quoteHasValidDates, quoteSelectedProp, quoteCheckIn, quoteCheckOut, siteSettings]);
+
+  const quoteMessage = useMemo(() => {
+    if (!quotePricing || !quoteSelectedProp) return "";
+    const alias = siteSettings?.paymentAlias || siteContent.brand.paymentAlias || "RENE.LASTONINAS";
+    const cvu = siteSettings?.paymentCvu || siteContent.brand.paymentCvu || "";
+    const holder = siteSettings?.paymentHolder || siteContent.brand.paymentHolder || "";
+    const balance = Math.max(0, quotePricing.total - quotePricing.deposit);
+    const directPayUrl = `https://duplexlastoninas.com.ar/reservar/?checkIn=${encodeURIComponent(
+      quoteCheckIn
+    )}&checkOut=${encodeURIComponent(quoteCheckOut)}&guests=${quoteGuests}&property=${encodeURIComponent(
+      quoteSelectedProp.id
+    )}`;
+
+    return [
+      `¡Hola! Te paso la cotización para *Dúplex Las Toninas* (Calle 12 Nº 495, a 400m del mar):`,
+      ``,
+      `🏠 *Unidad:* ${quoteSelectedProp.name} (hasta ${quoteSelectedProp.capacity} pers.)`,
+      `📅 *Check-in:* ${formatDateDDMMAAAA(quoteCheckIn)} (desde las 14:00 hs)`,
+      `📅 *Check-out:* ${formatDateDDMMAAAA(quoteCheckOut)} (hasta las 10:00 hs)`,
+      `🌙 *Estadía:* ${quotePricing.days} ${quotePricing.days === 1 ? "noche" : "noches"} · ${quoteGuests} personas`,
+      ``,
+      `💰 *Total Estadía:* $${quotePricing.total.toLocaleString("es-AR")}`,
+      `✅ *Seña (${quotePricing.depositPercentage || siteSettings?.depositPercentage || 50}%) para congelar tarifa:* $${quotePricing.deposit.toLocaleString("es-AR")}`,
+      `💵 *Saldo al ingresar:* $${balance.toLocaleString("es-AR")}`,
+      ``,
+      `🏦 *Datos para transferir la seña:*`,
+      `• Alias: ${alias}`,
+      cvu ? `• CVU: ${cvu}` : null,
+      holder ? `• Titular: ${holder}` : null,
+      ``,
+      `📲 *Reservá online y abrí tu billetera (Mercado Pago / MODO / Ualá) directo desde tu teléfono acá:*`,
+      directPayUrl,
+    ]
+      .filter((line) => line !== null)
+      .join("\n");
+  }, [quotePricing, quoteSelectedProp, quoteCheckIn, quoteCheckOut, quoteGuests, siteSettings]);
+
+  const quoteWhatsappUrl = useMemo(() => {
+    if (!quoteMessage) return "#";
+    const cleaned = quoteClientPhone.replace(/\D/g, "");
+    if (cleaned.length >= 8) {
+      return `https://wa.me/${normalizeWhatsAppNumber(quoteClientPhone)}?text=${encodeURIComponent(
+        quoteMessage
+      )}`;
+    }
+    return `https://wa.me/?text=${encodeURIComponent(quoteMessage)}`;
+  }, [quoteMessage, quoteClientPhone]);
+
+  const handleCopyQuote = () => {
+    if (!quoteMessage) return;
+    navigator.clipboard.writeText(quoteMessage);
+    setCopiedQuote(true);
+    setTimeout(() => setCopiedQuote(false), 2500);
+  };
+
+  const handleClearQuote = () => {
+    setQuoteCheckIn("");
+    setQuoteCheckOut("");
+    setQuoteClientPhone("");
+  };
+
   useEffect(() => {
     fetchUsdExchangeRate().then((rate) => {
       if (rate) setUsdRate(rate);
@@ -1644,7 +1763,263 @@ function DashboardSection({
         </div>
       </div>
 
-      {/* Calendario Limpio Full-Bleed (Sin filtros ni comandos, scroll directo y modal al cliquear) */}
+      {/* Tarjeta de Cotizador Rápido para Consultas WhatsApp + Previsualización en Calendario */}
+      <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-5 sm:p-6 border border-[#D7E0EB] shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-800">
+              <MessageCircle className="size-5" />
+            </span>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-[#1E293B] leading-tight">
+                Cotizador Rápido · Consulta WhatsApp
+              </h3>
+              <p className="text-[11px] sm:text-xs text-[#5A697D]">
+                Cargá las fechas consultadas para previsualizar en el calendario y enviar el presupuesto listo con Alias y link directo
+              </p>
+            </div>
+          </div>
+
+          {quoteHasValidDates && (
+            <button
+              type="button"
+              onClick={handleClearQuote}
+              className="inline-flex items-center gap-1 rounded-full bg-[#EFEFEF] hover:bg-[#D7E0EB] px-3 py-1.5 text-xs font-bold text-[#5A697D] hover:text-[#1E293B] cursor-pointer transition-colors"
+            >
+              <X className="size-3.5" />
+              <span>Limpiar</span>
+            </button>
+          )}
+        </div>
+
+        {/* Inputs Responsive (100% cómodos en celular) */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="col-span-1 lg:col-span-3">
+            <label
+              htmlFor="quote-checkin"
+              className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A697D] mb-1"
+            >
+              Entrada (14:00 hs)
+            </label>
+            <input
+              id="quote-checkin"
+              type="date"
+              value={quoteCheckIn}
+              onChange={(e) => {
+                const nextIn = e.target.value;
+                setQuoteCheckIn(nextIn);
+                if (quoteCheckOut && quoteCheckOut <= nextIn) {
+                  setQuoteCheckOut("");
+                }
+              }}
+              className="w-full rounded-xl bg-[#F8FAFC] border border-[#D7E0EB] px-3 py-2.5 text-xs sm:text-sm font-bold text-[#1E293B]"
+            />
+          </div>
+
+          <div className="col-span-1 lg:col-span-3">
+            <label
+              htmlFor="quote-checkout"
+              className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A697D] mb-1"
+            >
+              Salida (10:00 hs)
+            </label>
+            <input
+              id="quote-checkout"
+              type="date"
+              min={quoteCheckIn || undefined}
+              value={quoteCheckOut}
+              onChange={(e) => setQuoteCheckOut(e.target.value)}
+              className="w-full rounded-xl bg-[#F8FAFC] border border-[#D7E0EB] px-3 py-2.5 text-xs sm:text-sm font-bold text-[#1E293B]"
+            />
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 lg:col-span-3">
+            <label
+              htmlFor="quote-property"
+              className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A697D] mb-1"
+            >
+              Unidad a Previsualizar
+            </label>
+            <select
+              id="quote-property"
+              value={quotePropertyId}
+              onChange={(e) => setQuotePropertyId(e.target.value)}
+              className="w-full rounded-xl bg-[#F8FAFC] border border-[#D7E0EB] px-3 py-2.5 text-xs sm:text-sm font-bold text-[#1E293B]"
+            >
+              {propertiesList.map((p) => {
+                const availInfo = quoteHasValidDates ? quoteAvailability.byProp[p.id] : null;
+                const statusSuffix = availInfo
+                  ? availInfo.available
+                    ? " — ✓ Libre"
+                    : " — ⚠ Ocupado"
+                  : "";
+                return (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.capacity} pers.){statusSuffix}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          <div className="col-span-1 lg:col-span-1">
+            <label
+              htmlFor="quote-guests"
+              className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A697D] mb-1"
+            >
+              Pers.
+            </label>
+            <select
+              id="quote-guests"
+              value={quoteGuests}
+              onChange={(e) => setQuoteGuests(parseInt(e.target.value, 10))}
+              className="w-full rounded-xl bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2.5 text-xs sm:text-sm font-bold text-[#1E293B]"
+            >
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="col-span-1 lg:col-span-2">
+            <label
+              htmlFor="quote-phone"
+              className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A697D] mb-1"
+            >
+              WhatsApp (opc.)
+            </label>
+            <input
+              id="quote-phone"
+              type="tel"
+              placeholder="Ej: 116130..."
+              value={quoteClientPhone}
+              onChange={(e) => setQuoteClientPhone(e.target.value)}
+              className="w-full rounded-xl bg-[#F8FAFC] border border-[#D7E0EB] px-3 py-2.5 text-xs sm:text-sm font-medium text-[#1E293B]"
+            />
+          </div>
+        </div>
+
+        {/* Panel de Resultado en Tiempo Real */}
+        {quoteHasValidDates && quotePricing && quoteSelectedProp && (
+          <div className="space-y-3 pt-1">
+            {/* Estado de Disponibilidad / Superposición */}
+            {quoteAvailability.conflict ? (
+              <div className="rounded-2xl bg-red-50 border border-red-200 p-3.5 space-y-2">
+                <div className="flex items-start gap-2 text-xs font-bold text-red-800">
+                  <AlertCircle className="size-4 shrink-0 mt-0.5 text-red-600" />
+                  <span>
+                    Superposición en {quoteSelectedProp.name}: ya está reservado por{" "}
+                    <strong>
+                      {quoteAvailability.conflict.guestName || quoteAvailability.conflict.guest_name}
+                    </strong>{" "}
+                    ({formatDateDDMMAAAA(quoteAvailability.conflict.checkIn || quoteAvailability.conflict.check_in)} al{" "}
+                    {formatDateDDMMAAAA(quoteAvailability.conflict.checkOut || quoteAvailability.conflict.check_out)}).
+                  </span>
+                </div>
+                {quoteAvailability.availableProps.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[11px] font-semibold text-red-900 mr-1">
+                      Unidades libres en estas fechas:
+                    </span>
+                    {quoteAvailability.availableProps.map((freeProp) => (
+                      <button
+                        key={freeProp.id}
+                        type="button"
+                        onClick={() => setQuotePropertyId(freeProp.id)}
+                        className="rounded-full bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 text-emerald-800 px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer shadow-2xs"
+                      >
+                        Usar {freeProp.name} ✓
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] font-semibold text-red-700">
+                    No hay otras unidades disponibles para {quoteGuests} personas en estas fechas.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                  <span>
+                    {quoteSelectedProp.name} disponible · Previsualizando en el calendario de abajo
+                  </span>
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-800">
+                  {quotePricing.days} {quotePricing.days === 1 ? "noche" : "noches"} · ${quotePricing.avgPerNight.toLocaleString("es-AR")}/noche
+                </span>
+              </div>
+            )}
+
+            {/* Resumen de Montos + Botones de Compartir */}
+            <div className="rounded-2xl bg-[#F8FAFC] border border-[#D7E0EB] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A697D]">
+                    Total ({quotePricing.days}n)
+                  </span>
+                  <strong className="text-base sm:text-lg font-extrabold text-[#1E293B] tabular-nums block">
+                    ${quotePricing.total.toLocaleString("es-AR")}
+                  </strong>
+                  {(usdRate?.blueVenta || usdRate?.oficialVenta) && (
+                    <span className="text-[10px] font-semibold text-emerald-700 tabular-nums">
+                      ≈ US$ {Math.round(quotePricing.total / (usdRate.blueVenta || usdRate.oficialVenta)).toLocaleString("es-AR")}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A697D]">
+                    Seña ({quotePricing.depositPercentage || siteSettings?.depositPercentage || 50}%)
+                  </span>
+                  <strong className="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums block">
+                    ${quotePricing.deposit.toLocaleString("es-AR")}
+                  </strong>
+                  <span className="text-[10px] text-[#5A697D] font-mono truncate block">
+                    {siteSettings?.paymentAlias || "RENE.LASTONINAS"}
+                  </span>
+                </div>
+
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A697D]">
+                    Al ingresar
+                  </span>
+                  <strong className="text-base sm:text-lg font-extrabold text-amber-800 tabular-nums block">
+                    ${Math.max(0, quotePricing.total - quotePricing.deposit).toLocaleString("es-AR")}
+                  </strong>
+                  <span className="text-[10px] text-[#5A697D]">Saldo restante</span>
+                </div>
+              </div>
+
+              {/* Botones WhatsApp + Copiar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                <a
+                  href={quoteWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-xs transition-colors"
+                >
+                  <MessageCircle className="size-4 shrink-0" />
+                  <span>Compartir por WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyQuote}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-[#1E293B] text-[#1E293B] hover:text-white border border-[#D7E0EB] px-4 py-3 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {copiedQuote ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4" />}
+                  <span>{copiedQuote ? "¡Copiado!" : "Copiar texto"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Calendario Limpio Full-Bleed (Sin filtros ni comandos, scroll directo, modal y previsualización en vivo) */}
       <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white border border-[#D7E0EB] overflow-hidden shadow-2xs">
         <BookingCalendar
           bookings={bookings}
@@ -1653,6 +2028,15 @@ function DashboardSection({
           onEditBooking={onEditBooking}
           hideFooterControls={true}
           seamless={true}
+          previewRange={
+            quoteHasValidDates
+              ? {
+                  propertyId: quotePropertyId,
+                  checkIn: quoteCheckIn,
+                  checkOut: quoteCheckOut,
+                }
+              : null
+          }
         />
       </div>
 

@@ -452,6 +452,7 @@ export default function BookingCalendar({
   onCloseFullScreen = null,
   hideFooterControls = false,
   seamless = false,
+  previewRange = null,
 }) {
   const [propertiesList, setPropertiesList] = useState(getStoredProperties);
   const tableContainerRef = useRef(null);
@@ -691,6 +692,48 @@ export default function BookingCalendar({
   const startMonthLabel = `${MONTHS_ES[monthsList[0].month]} ${monthsList[0].year}`;
   const endMonthLabel = `${MONTHS_ES[monthsList[monthsList.length - 1].month]} ${monthsList[monthsList.length - 1].year}`;
 
+  // Auto-scroll y ajuste de ventana de meses cuando hay previsualización de cotización
+  const previewCheckIn = previewRange?.checkIn || "";
+  const previewCheckOut = previewRange?.checkOut || "";
+  const previewPropertyId = previewRange?.propertyId || "";
+
+  useEffect(() => {
+    if (!previewCheckIn) return;
+    const match = String(previewCheckIn).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return;
+    const targetY = parseInt(match[1], 10);
+    const targetM = parseInt(match[2], 10) - 1;
+
+    const isInVisibleMonths = monthsList.some(
+      (m) => m.year === targetY && m.month === targetM
+    );
+    if (!isInVisibleMonths) {
+      setStartYear(targetY);
+      setStartMonth(targetM);
+    }
+
+    const timer = setTimeout(() => {
+      if (!tableContainerRef.current) return;
+      const container = tableContainerRef.current;
+      const rowEl = container.querySelector(`[data-date="${previewCheckIn}"]`);
+      if (rowEl) {
+        const topPos = rowEl.offsetTop - container.offsetTop;
+        container.scrollTo({ top: Math.max(0, topPos - 64), behavior: "smooth" });
+      }
+    }, 80);
+
+    return () => clearTimeout(timer);
+  }, [previewCheckIn, previewCheckOut, previewPropertyId]);
+
+  const previewMidDate = useMemo(() => {
+    if (!previewCheckIn || !previewCheckOut || previewCheckOut <= previewCheckIn) return null;
+    const days = calendarDays.filter(
+      (d) => d.dateStr > previewCheckIn && d.dateStr < previewCheckOut
+    );
+    if (days.length > 0) return days[Math.floor(days.length / 2)].dateStr;
+    return previewCheckIn;
+  }, [previewCheckIn, previewCheckOut, calendarDays]);
+
   return (
     <div className={isFullScreen ? "fixed inset-0 z-50 bg-white flex flex-col" : ""}>
       {isFullScreen && (
@@ -759,20 +802,27 @@ export default function BookingCalendar({
         >
           <thead>
             <tr>
-              <th className="w-20 sticky top-0 left-0 z-30 bg-[#1E293B] text-white/90 text-xs font-bold uppercase py-3.5 px-2 text-center border-r border-white/10">
+              <th className="w-16 sm:w-20 sticky top-0 left-0 z-30 bg-[#1E293B] text-white/90 text-[10px] sm:text-xs font-bold uppercase py-3 sm:py-3.5 px-1.5 sm:px-2 text-center border-r border-white/10">
                 Día / Mes
               </th>
-              {propertiesList.map((prop) => (
-                <th
-                  key={prop.id}
-                  className="w-44 sticky top-0 z-20 bg-[#1E293B] text-white py-3 px-2 text-center border-l border-white/10"
-                >
-                  <div className="text-xs sm:text-sm font-bold truncate">{prop.name}</div>
-                  <div className="text-[11px] font-normal text-white/70">
-                    Hasta {prop.capacity} pers. · ${(Number(prop.pricePerNight || prop.price_per_night || 0) / 1000).toFixed(0)}k
-                  </div>
-                </th>
-              ))}
+              {propertiesList.map((prop) => {
+                const isPreviewTargetCol =
+                  Boolean(previewCheckIn && previewCheckOut && previewCheckOut > previewCheckIn) &&
+                  previewPropertyId === prop.id;
+                return (
+                  <th
+                    key={prop.id}
+                    className={`w-32 sm:w-44 sticky top-0 z-20 text-white py-2.5 sm:py-3 px-2 text-center border-l border-white/10 transition-colors ${
+                      isPreviewTargetCol ? "bg-sky-700" : "bg-[#1E293B]"
+                    }`}
+                  >
+                    <div className="text-xs sm:text-sm font-bold truncate">{prop.name}</div>
+                    <div className="text-[10px] sm:text-[11px] font-normal text-white/75 truncate">
+                      Hasta {prop.capacity} pers. · ${(Number(prop.pricePerNight || prop.price_per_night || 0) / 1000).toFixed(0)}k
+                    </div>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
 
@@ -787,6 +837,7 @@ export default function BookingCalendar({
               return (
                 <tr
                   key={cellDateStr}
+                  data-date={cellDateStr}
                   id={isFirstDay ? `cal-month-${dayObj.year}-${dayObj.month}` : isToday ? `cal-row-${todayStr}` : undefined}
                   className={`h-12 ${isFirstDay && dayObj.monthIndex > 0 ? "border-t-2 border-[#CBD5E1]" : ""}`}
                 >
@@ -817,9 +868,65 @@ export default function BookingCalendar({
 
                   {propertiesList.map((prop) => {
                     const info = cellGrid[`${prop.id}-${cellDateStr}`];
+                    const hasActivePreview =
+                      Boolean(previewCheckIn && previewCheckOut && previewCheckOut > previewCheckIn) &&
+                      previewPropertyId === prop.id;
+                    const isPrevArrival = hasActivePreview && cellDateStr === previewCheckIn;
+                    const isPrevDeparture = hasActivePreview && cellDateStr === previewCheckOut;
+                    const isPrevMiddle =
+                      hasActivePreview && cellDateStr > previewCheckIn && cellDateStr < previewCheckOut;
+                    const inPreview = isPrevArrival || isPrevMiddle || isPrevDeparture;
 
-                    // 1. Día completamente libre
+                    // 1. Día completamente libre (con soporte de previsualización de cotización)
                     if (!info) {
+                      if (isPrevArrival) {
+                        return (
+                          <td
+                            key={prop.id}
+                            className="border-l border-[#EFEFEF] p-0 h-12 align-top"
+                            style={{ borderBottom: "none" }}
+                          >
+                            <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col justify-end pt-[2px] pb-0">
+                              <div className="h-[24px] w-full flex items-center justify-center px-1.5 rounded-t-lg rounded-b-none border-2 border-b-0 border-dashed border-sky-500 bg-sky-100/90 text-sky-900 text-[9px] font-extrabold uppercase tracking-wide select-none">
+                                Cotiz · Entra 14h
+                              </div>
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (isPrevDeparture) {
+                        return (
+                          <td
+                            key={prop.id}
+                            className="border-l border-b border-[#EFEFEF] p-0 h-12 align-top"
+                          >
+                            <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col justify-start pt-0 pb-[2px]">
+                              <div className="h-[22px] w-full flex items-center justify-center px-1.5 rounded-t-none rounded-b-lg border-2 border-t-0 border-dashed border-sky-500 bg-sky-100/90 text-sky-900 text-[9px] font-extrabold uppercase tracking-wide select-none">
+                                Cotiz · Sale 10h
+                              </div>
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (isPrevMiddle) {
+                        const isMidLabel = previewMidDate === cellDateStr;
+                        return (
+                          <td
+                            key={prop.id}
+                            className="border-l border-[#EFEFEF] p-0 h-12 align-middle"
+                            style={{ borderBottom: "none" }}
+                          >
+                            <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col items-center justify-center px-1 border-x-2 border-dashed border-sky-500 bg-sky-100/85 text-sky-900 select-none">
+                              {isMidLabel && (
+                                <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-sky-900 bg-white/80 px-2 py-0.5 rounded-full shadow-2xs">
+                                  ✓ Libre · Cotiz.
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      }
+
                       return (
                         <td
                           key={prop.id}
@@ -842,9 +949,16 @@ export default function BookingCalendar({
                       return (
                         <td
                           key={prop.id}
-                          className="border-l border-[#EFEFEF] p-0 h-12 align-top"
+                          className={`border-l border-[#EFEFEF] p-0 h-12 align-top relative ${
+                            inPreview ? "ring-2 ring-inset ring-red-500 bg-red-500/20" : ""
+                          }`}
                           style={{ borderBottom: continuesToTomorrow ? "none" : "1px solid #EFEFEF" }}
                         >
+                          {inPreview && (
+                            <span className="pointer-events-none absolute top-0.5 right-1 z-10 rounded bg-red-600 px-1 py-0.5 text-[8px] font-black uppercase text-white shadow-xs">
+                              ⚠ Choca
+                            </span>
+                          )}
                           <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col justify-between pt-[1px] pb-0">
                             {/* Mitad Superior: Huésped saliente hasta 10:00 hs (Termina redondeado) */}
                             <div
@@ -897,12 +1011,20 @@ export default function BookingCalendar({
                       const colDep = bookingColorMap[info.departing.id] || CONTRAST_PALETTE[0];
                       const isDepNameDay = bookingNameDayMap[info.departing.id] === cellDateStr;
                       const nameDep = (info.departing.guestName || info.departing.guest_name || "").trim().split(" ")[0];
+                      const hasConflict = isPrevMiddle || isPrevDeparture;
 
                       return (
                         <td
                           key={prop.id}
-                          className="border-l border-b border-[#EFEFEF] p-0 h-12 align-top"
+                          className={`border-l border-b border-[#EFEFEF] p-0 h-12 align-top relative ${
+                            hasConflict ? "ring-2 ring-inset ring-red-500 bg-red-500/20" : ""
+                          }`}
                         >
+                          {hasConflict && (
+                            <span className="pointer-events-none absolute top-0.5 right-1 z-10 rounded bg-red-600 px-1 py-0.5 text-[8px] font-black uppercase text-white shadow-xs">
+                              ⚠ Choca
+                            </span>
+                          )}
                           <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col justify-between pt-[1px] pb-[2px] gap-[2px]">
                             {/* Mitad Superior: Huésped saliente hasta 10:00 hs (Termina redondeado) */}
                             <div
@@ -925,9 +1047,15 @@ export default function BookingCalendar({
                               )}
                             </div>
 
-                            <div className="h-[20px] w-full flex items-center justify-center px-1 text-[9px] font-medium text-emerald-800/80 bg-emerald-50/60 border border-dashed border-emerald-200/80 rounded-md select-none">
-                              Libre desde 10h
-                            </div>
+                            {isPrevArrival ? (
+                              <div className="h-[22px] w-full flex items-center justify-center px-1 rounded-t-lg border-2 border-b-0 border-dashed border-sky-500 bg-sky-100/95 text-sky-900 text-[9px] font-extrabold uppercase select-none">
+                                Cotiz · Entra 14h
+                              </div>
+                            ) : (
+                              <div className="h-[20px] w-full flex items-center justify-center px-1 text-[9px] font-medium text-emerald-800/80 bg-emerald-50/60 border border-dashed border-emerald-200/80 rounded-md select-none">
+                                Libre desde 10h
+                              </div>
+                            )}
                           </div>
                         </td>
                       );
@@ -940,17 +1068,31 @@ export default function BookingCalendar({
                       const nameArr = (info.arriving.guestName || info.arriving.guest_name || "").trim().split(" ")[0];
                       const outDate = info.arriving.checkOut || info.arriving.check_out || "";
                       const continuesToTomorrow = outDate > cellDateStr;
+                      const hasConflict = isPrevMiddle || isPrevArrival;
 
                       return (
                         <td
                           key={prop.id}
-                          className="border-l border-[#EFEFEF] p-0 h-12 align-top"
+                          className={`border-l border-[#EFEFEF] p-0 h-12 align-top relative ${
+                            hasConflict ? "ring-2 ring-inset ring-red-500 bg-red-500/20" : ""
+                          }`}
                           style={{ borderBottom: continuesToTomorrow ? "none" : "1px solid #EFEFEF" }}
                         >
+                          {hasConflict && (
+                            <span className="pointer-events-none absolute top-0.5 right-1 z-10 rounded bg-red-600 px-1 py-0.5 text-[8px] font-black uppercase text-white shadow-xs">
+                              ⚠ Choca
+                            </span>
+                          )}
                           <div className="h-full w-[calc(100%-8px)] mx-auto flex flex-col justify-between pt-[2px] pb-0">
-                            <div className="h-[20px] w-full flex items-center justify-center px-1 text-[9px] font-medium text-emerald-800/80 bg-emerald-50/60 border border-dashed border-emerald-200/80 rounded-md select-none mb-[2px]">
-                              Libre hasta 14h
-                            </div>
+                            {isPrevDeparture ? (
+                              <div className="h-[21px] w-full flex items-center justify-center px-1 rounded-b-lg border-2 border-t-0 border-dashed border-sky-500 bg-sky-100/95 text-sky-900 text-[9px] font-extrabold uppercase select-none mb-[2px]">
+                                Cotiz · Sale 10h
+                              </div>
+                            ) : (
+                              <div className="h-[20px] w-full flex items-center justify-center px-1 text-[9px] font-medium text-emerald-800/80 bg-emerald-50/60 border border-dashed border-emerald-200/80 rounded-md select-none mb-[2px]">
+                                Libre hasta 14h
+                              </div>
+                            )}
 
                             {/* Mitad Inferior: Huésped entrante desde 14:00 hs (Empieza redondeado y conecta abajo sin cortes) */}
                             <div
@@ -991,9 +1133,16 @@ export default function BookingCalendar({
                       return (
                         <td
                           key={prop.id}
-                          className="border-l border-[#EFEFEF] p-0 h-12 align-middle"
+                          className={`border-l border-[#EFEFEF] p-0 h-12 align-middle relative ${
+                            inPreview ? "ring-2 ring-inset ring-red-500 bg-red-500/20" : ""
+                          }`}
                           style={{ borderBottom: continuesToTomorrow ? "none" : "1px solid #EFEFEF" }}
                         >
+                          {inPreview && (
+                            <span className="pointer-events-none absolute top-0.5 right-1 z-10 rounded bg-red-600 px-1 py-0.5 text-[8px] font-black uppercase text-white shadow-xs">
+                              ⚠ Choca
+                            </span>
+                          )}
                           <div
                             onClick={() => setSelectedBooking(info.booking)}
                             style={{ backgroundColor: color.bg }}
