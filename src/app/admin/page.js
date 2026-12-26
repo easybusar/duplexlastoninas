@@ -1486,11 +1486,11 @@ function DashboardSection({
     if (!quoteMessage) return "#";
     const cleaned = quoteClientPhone.replace(/\D/g, "");
     if (cleaned.length >= 8) {
-      return `https://wa.me/${normalizeWhatsAppNumber(quoteClientPhone)}?text=${encodeURIComponent(
+      return `https://api.whatsapp.com/send?phone=${normalizeWhatsAppNumber(quoteClientPhone)}&text=${encodeURIComponent(
         quoteMessage
       )}`;
     }
-    return `https://wa.me/?text=${encodeURIComponent(quoteMessage)}`;
+    return `https://api.whatsapp.com/send?text=${encodeURIComponent(quoteMessage)}`;
   }, [quoteMessage, quoteClientPhone]);
 
   const handleCopyQuote = () => {
