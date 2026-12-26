@@ -450,6 +450,8 @@ export default function BookingCalendar({
   onPayBalance = null,
   isFullScreen = false,
   onCloseFullScreen = null,
+  hideFooterControls = false,
+  seamless = false,
 }) {
   const [propertiesList, setPropertiesList] = useState(getStoredProperties);
   const tableContainerRef = useRef(null);
@@ -746,6 +748,8 @@ export default function BookingCalendar({
         className={`overflow-auto scroll-smooth ${
           isFullScreen
             ? "flex-1 bg-white"
+            : seamless
+            ? "max-h-[540px] sm:max-h-[600px] bg-white"
             : "max-h-[72vh] rounded-2xl border border-[#D7E0EB] bg-white shadow-2xs"
         }`}
       >
@@ -1031,8 +1035,8 @@ export default function BookingCalendar({
         </table>
       </div>
 
-      {/* Controles y Leyenda al Pie del Calendario (Oculto en pantalla completa móvil para máximo campo visual) */}
-      {!isFullScreen && (
+      {/* Controles y Leyenda al Pie del Calendario (Oculto en pantalla completa o vista limpia) */}
+      {!isFullScreen && !hideFooterControls && (
       <div className="mt-4 space-y-3">
         {/* Fila 1: Navegación de Meses, Salto Rápido y Selector de Rango */}
         <div className="p-3.5 rounded-2xl bg-[#EFEFEF]/80 border border-[#D7E0EB] flex flex-wrap items-center justify-between gap-3 text-xs">

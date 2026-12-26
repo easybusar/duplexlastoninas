@@ -1374,30 +1374,24 @@ function DashboardSection({
   siteSettings,
   onSaveSiteSettings,
   onOpenManualModal,
-  onGoToConfig,
+  onEditBooking,
+  onDeleteBooking,
+  onStatusUpdateBooking,
+  onGoToReservas,
 }) {
-  const [quickPhone, setQuickPhone] = useState(siteSettings?.whatsappNumber || "5491134610085");
-  const [savingPhone, setSavingPhone] = useState(false);
-  const [savedPhoneOk, setSavedPhoneOk] = useState(false);
-
   const [editingDepositModal, setEditingDepositModal] = useState(false);
   const [depositInput, setDepositInput] = useState(siteSettings?.depositPercentage || 50);
   const [savingDeposit, setSavingDeposit] = useState(false);
   const [savedDepositOk, setSavedDepositOk] = useState(false);
   const [evolutionModalOpen, setEvolutionModalOpen] = useState(false);
   const [usdRate, setUsdRate] = useState(() => getCachedUsdRate());
+  const [hoveredMonthIdx, setHoveredMonthIdx] = useState(null);
 
   useEffect(() => {
     fetchUsdExchangeRate().then((rate) => {
       if (rate) setUsdRate(rate);
     });
   }, []);
-
-  useEffect(() => {
-    if (siteSettings?.whatsappNumber) {
-      setQuickPhone(siteSettings.whatsappNumber);
-    }
-  }, [siteSettings?.whatsappNumber]);
 
   useEffect(() => {
     if (siteSettings?.depositPercentage) {
@@ -1425,23 +1419,75 @@ function DashboardSection({
     }
   };
 
-  const handleQuickPhoneSave = async (e) => {
-    e.preventDefault();
-    setSavingPhone(true);
-    setSavedPhoneOk(false);
-    try {
-      const normalized = normalizeWhatsAppNumber(quickPhone);
-      await onSaveSiteSettings({
-        ...siteSettings,
-        whatsappNumber: normalized,
+  const bookingColorMap = useMemo(
+    () => getBookingColorMap(bookings, propertiesList),
+    [bookings, propertiesList]
+  );
+
+  // Datos reales mensuales para la Curva de Rendimiento moderna (Nov → Abr)
+  const curveSeries = useMemo(() => {
+    const active = (bookings || []).filter((b) => b.status !== "cancelled");
+    const now = new Date();
+    const seasonStartYear = now.getMonth() >= 9 ? now.getFullYear() : now.getFullYear() - 1;
+    const monthsDef = [
+      { year: seasonStartYear, month: 10, short: "Nov", full: `Nov ${seasonStartYear}` },
+      { year: seasonStartYear, month: 11, short: "Dic", full: `Dic ${seasonStartYear}` },
+      { year: seasonStartYear + 1, month: 0, short: "Ene", full: `Ene ${seasonStartYear + 1}` },
+      { year: seasonStartYear + 1, month: 1, short: "Feb", full: `Feb ${seasonStartYear + 1}` },
+      { year: seasonStartYear + 1, month: 2, short: "Mar", full: `Mar ${seasonStartYear + 1}` },
+      { year: seasonStartYear + 1, month: 3, short: "Abr", full: `Abr ${seasonStartYear + 1}` },
+    ];
+
+    const unitsCount = Math.max(1, propertiesList.length || 5);
+
+    const points = monthsDef.map((m) => {
+      const daysInMonth = new Date(m.year, m.month + 1, 0).getDate();
+      const monthStart = new Date(m.year, m.month, 1);
+      const monthEnd = new Date(m.year, m.month + 1, 1);
+      const maxCapacityNights = daysInMonth * unitsCount;
+
+      let revenue = 0;
+      let collected = 0;
+      let nights = 0;
+      let count = 0;
+
+      active.forEach((b) => {
+        const cInStr = b.checkIn || b.check_in;
+        const cOutStr = b.checkOut || b.check_out;
+        if (!cInStr || !cOutStr) return;
+        const bStart = new Date(cInStr + "T00:00:00");
+        const bEnd = new Date(cOutStr + "T00:00:00");
+        const totalNights = Math.max(1, Math.round((bEnd - bStart) / 86400000));
+
+        // Noches que caen dentro de este mes
+        const overlapStart = bStart > monthStart ? bStart : monthStart;
+        const overlapEnd = bEnd < monthEnd ? bEnd : monthEnd;
+        const overlapNights = Math.max(0, Math.round((overlapEnd - overlapStart) / 86400000));
+
+        if (overlapNights > 0) {
+          const share = overlapNights / totalNights;
+          revenue += Math.round((Number(b.totalAmount || b.total_amount || 0)) * share);
+          collected += Math.round((Number(b.depositPaid || b.deposit_paid || 0)) * share);
+          nights += overlapNights;
+          count += 1;
+        }
       });
-      setQuickPhone(normalized);
-      setSavedPhoneOk(true);
-      setTimeout(() => setSavedPhoneOk(false), 3500);
-    } finally {
-      setSavingPhone(false);
-    }
-  };
+
+      const occupancyPct = Math.min(100, Math.round((nights / maxCapacityNights) * 100));
+      return { ...m, revenue, collected, nights, count, occupancyPct };
+    });
+
+    const maxRev = Math.max(100000, ...points.map((p) => p.revenue));
+    return { points, maxRev };
+  }, [bookings, propertiesList]);
+
+  const sortedBookings = useMemo(() => {
+    return [...(bookings || [])].sort((a, b) => {
+      const aIn = a.checkIn || a.check_in || "";
+      const bIn = b.checkIn || b.check_in || "";
+      return aIn.localeCompare(bIn);
+    });
+  }, [bookings]);
 
   const totalRevenue = bookings
     .filter((b) => b.status !== "cancelled")
@@ -1598,210 +1644,399 @@ function DashboardSection({
         </div>
       </div>
 
-      {/* Quick WhatsApp Phone Configuration Card */}
-      <form
-        onSubmit={handleQuickPhoneSave}
-        className="rounded-[1.75rem] bg-white p-5 sm:p-6 border border-[#D7E0EB] flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs"
-      >
-        <div className="flex items-start sm:items-center gap-3.5">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#25D366]/15 text-[#15803d]">
-            <MessageCircle className="size-6" />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-[#1E293B]">
-                Teléfono de WhatsApp para recibir consultas y reservas
-              </h3>
-              <span className="rounded-full bg-[#E7EEF5] px-2.5 py-0.5 text-[11px] font-bold text-[#1E293B]">
-                Activo en toda la web
-              </span>
-            </div>
-            <p className="text-xs text-[#5A697D] mt-0.5">
-              Todos los botones de WhatsApp y el botón flotante enviarán las consultas con mensaje identificatorio a este número.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative">
-            <input
-              type="tel"
-              value={quickPhone}
-              onChange={(e) => setQuickPhone(e.target.value)}
-              placeholder="Ej: 5491123456789"
-              aria-label="Número de WhatsApp para atención"
-              className="w-full sm:w-56 rounded-xl bg-[#EFEFEF]/80 border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-bold text-[#1E293B]"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={savingPhone}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] disabled:opacity-50 text-white px-4 py-2.5 text-xs font-semibold cursor-pointer transition-all"
-          >
-            {savedPhoneOk ? <Check className="size-4 text-emerald-400" /> : <Save className="size-4" />}
-            <span>{savingPhone ? "Guardando..." : savedPhoneOk ? "¡Número Guardado!" : "Guardar Teléfono"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onGoToConfig}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D7E0EB] bg-white hover:bg-[#E7EEF5] text-[#1E293B] px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
-          >
-            <Settings className="size-3.5" />
-            <span>Más opciones</span>
-          </button>
-        </div>
-      </form>
-
-      {/* Revenue Curve Chart */}
-      <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-8 border border-[#D7E0EB]">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h3 className="text-lg font-semibold text-[#1E293B]">
-              Curva de Ocupación e Ingresos
-            </h3>
-            <p className="text-xs text-[#5A697D]">
-              Evolución mensual de las 5 unidades en Calle 12 Nº 495
-            </p>
-          </div>
-          <div className="flex items-center gap-4 text-xs font-semibold text-[#5A697D]">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-[#1E293B]" />
-              Ingresos
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-[#94A3B8]" />
-              Capacidad Máxima
-            </span>
-          </div>
-        </div>
-
-        <div className="w-full h-44 relative">
-          <svg
-            viewBox="0 0 500 120"
-            preserveAspectRatio="none"
-            className="w-full h-full"
-          >
-            {[20, 50, 80, 110].map((y) => (
-              <line
-                key={y}
-                x1="0"
-                y1={y}
-                x2="500"
-                y2={y}
-                stroke="#EFEFEF"
-                strokeWidth="1"
-              />
-            ))}
-            <path
-              d="M 10 100 C 90 80, 140 30, 220 25 C 300 20, 380 50, 490 15"
-              fill="none"
-              stroke="#1E293B"
-              strokeWidth="3"
-            />
-            <path
-              d="M 10 30 C 120 30, 250 30, 490 30"
-              fill="none"
-              stroke="#94A3B8"
-              strokeWidth="1.5"
-              strokeDasharray="6 4"
-            />
-            {[
-              [10, 100],
-              [130, 48],
-              [220, 25],
-              [360, 45],
-              [490, 15],
-            ].map(([x, y], idx) => (
-              <circle
-                key={idx}
-                cx={x}
-                cy={y}
-                r="4.5"
-                fill="#1E293B"
-                stroke="white"
-                strokeWidth="2"
-              />
-            ))}
-          </svg>
-        </div>
-        <div className="flex justify-between text-xs font-semibold text-[#5A697D] mt-3">
-          <span>Nov</span>
-          <span>Dic</span>
-          <span>Ene</span>
-          <span>Feb</span>
-          <span>Mar</span>
-        </div>
+      {/* Calendario Limpio Full-Bleed (Sin filtros ni comandos, scroll directo y modal al cliquear) */}
+      <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white border border-[#D7E0EB] overflow-hidden shadow-2xs">
+        <BookingCalendar
+          bookings={bookings}
+          onDeleteBooking={onDeleteBooking}
+          onStatusUpdateBooking={onStatusUpdateBooking}
+          onEditBooking={onEditBooking}
+          hideFooterControls={true}
+          seamless={true}
+        />
       </div>
 
-      {/* Recent Bookings Table con DD-MM-AAAA y Residencia */}
-      <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-8 border border-[#D7E0EB]">
-        <h3 className="text-lg font-semibold text-[#1E293B] mb-4">
-          Últimas Reservas Registradas
-        </h3>
-        <div className="overflow-x-auto max-w-full">
-          <table className="w-full border-separate border-spacing-0 text-left text-sm">
-            <thead>
-              <tr>
-                {["Huésped", "Residencia", "Unidad", "Fechas (DD-MM-AAAA)", "Total", "Estado"].map((h) => (
-                  <th
-                    key={h}
-                    className="sticky top-0 z-10 bg-white border-b border-[#D7E0EB] py-3 px-4 text-xs font-bold uppercase tracking-wider text-[#5A697D]"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {bookings.slice(0, 5).map((b) => {
-                const propId = b.propertyId || b.property_id;
-                const prop =
-                  propertiesList.find((p) => p.id === propId) || b.property;
-                const { label, color, bg } = getStatusLabel(b.status);
-                const guestName = b.guestName || b.guest_name;
-                const guestResidence =
-                  b.guestResidence || b.guest_residence || b.guestEmail || "Las Toninas";
-                const checkIn = b.checkIn || b.check_in;
-                const checkOut = b.checkOut || b.check_out;
-                const totalAmount = b.totalAmount || b.total_amount || 0;
+      {/* Curva de Rendimiento Moderna con Datos Reales */}
+      {(() => {
+        const { points, maxRev } = curveSeries;
+        const W = 640;
+        const H = 190;
+        const padX = 28;
+        const padTop = 22;
+        const padBottom = 18;
+        const chartH = H - padTop - padBottom;
+        const stepX = points.length > 1 ? (W - padX * 2) / (points.length - 1) : 0;
 
-                return (
-                  <tr key={b.id} className="hover:bg-[#EFEFEF]/40">
-                    <th
-                      scope="row"
-                      className="sticky left-0 bg-white border-b border-[#EFEFEF] py-3.5 px-4 font-semibold text-[#1E293B]"
+        const mapY = (val) => padTop + chartH - (val / maxRev) * chartH;
+
+        const revCoords = points.map((p, i) => [padX + i * stepX, mapY(p.revenue)]);
+        const colCoords = points.map((p, i) => [padX + i * stepX, mapY(p.collected)]);
+
+        const buildSmoothPath = (coords) => {
+          if (coords.length === 0) return "";
+          if (coords.length === 1) return `M ${coords[0][0]} ${coords[0][1]}`;
+          let d = `M ${coords[0][0]} ${coords[0][1]}`;
+          for (let i = 0; i < coords.length - 1; i++) {
+            const [x0, y0] = coords[i];
+            const [x1, y1] = coords[i + 1];
+            const cx = (x0 + x1) / 2;
+            d += ` C ${cx} ${y0}, ${cx} ${y1}, ${x1} ${y1}`;
+          }
+          return d;
+        };
+
+        const revLine = buildSmoothPath(revCoords);
+        const revArea = `${revLine} L ${revCoords[revCoords.length - 1][0]} ${H - padBottom} L ${revCoords[0][0]} ${H - padBottom} Z`;
+        const colLine = buildSmoothPath(colCoords);
+        const colArea = `${colLine} L ${colCoords[colCoords.length - 1][0]} ${H - padBottom} L ${colCoords[0][0]} ${H - padBottom} Z`;
+
+        const peakIdx = points.reduce(
+          (best, p, i) => (p.revenue > points[best].revenue ? i : best),
+          0
+        );
+        const activeIdx = hoveredMonthIdx !== null ? hoveredMonthIdx : peakIdx;
+        const activePoint = points[activeIdx] || points[0];
+
+        return (
+          <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-8 border border-[#D7E0EB] shadow-2xs">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7EEF5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E293B]">
+                    <TrendingUp className="size-3" />
+                    Datos en Tiempo Real
+                  </span>
+                </div>
+                <h3 className="mt-1.5 text-lg sm:text-xl font-bold text-[#1E293B]">
+                  Curva de Rendimiento y Ocupación
+                </h3>
+                <p className="text-xs text-[#5A697D]">
+                  Evolución mensual real de ingresos proyectados vs. señas cobradas en las {propertiesList.length} unidades
+                </p>
+              </div>
+
+              {/* Pill de detalle interactivo del mes seleccionado / pico */}
+              {activePoint && (
+                <div className="rounded-2xl bg-[#F8FAFC] border border-[#D7E0EB] px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A697D] block">
+                      {activePoint.full}
+                    </span>
+                    <strong className="text-sm sm:text-base font-extrabold text-[#1E293B] tabular-nums">
+                      ${activePoint.revenue.toLocaleString("es-AR")}
+                    </strong>
+                  </div>
+                  <div className="h-7 w-px bg-[#D7E0EB]" />
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                      Cobrado
+                    </span>
+                    <strong className="text-sm font-bold text-emerald-700 tabular-nums">
+                      ${activePoint.collected.toLocaleString("es-AR")}
+                    </strong>
+                  </div>
+                  <div className="h-7 w-px bg-[#D7E0EB]" />
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A697D] block">
+                      Ocupación
+                    </span>
+                    <strong className="text-sm font-bold text-[#1E293B] tabular-nums">
+                      {activePoint.occupancyPct}% ({activePoint.nights}n)
+                    </strong>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Leyenda limpia */}
+            <div className="flex items-center justify-end gap-5 text-[11px] font-bold text-[#5A697D] mb-2">
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-[#2563EB]" />
+                Proyectado
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-[#059669]" />
+                Cobrado / Señas
+              </span>
+            </div>
+
+            {/* Área SVG Moderna */}
+            <div className="w-full h-48 sm:h-52 relative">
+              <svg
+                viewBox={`0 0 ${W} ${H}`}
+                preserveAspectRatio="none"
+                className="w-full h-full overflow-visible"
+              >
+                <defs>
+                  <linearGradient id="revGradModern" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
+                    <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+                  </linearGradient>
+                  <linearGradient id="colGradModern" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#059669" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#059669" stopOpacity="0.01" />
+                  </linearGradient>
+                </defs>
+
+                {/* Líneas horizontales sutiles */}
+                {[0, 0.25, 0.5, 0.75, 1].map((t, idx) => {
+                  const y = padTop + chartH * t;
+                  return (
+                    <line
+                      key={idx}
+                      x1={padX}
+                      y1={y}
+                      x2={W - padX}
+                      y2={y}
+                      stroke="#E2E8F0"
+                      strokeWidth="1"
+                      strokeDasharray={t === 1 ? "0" : "4 4"}
+                    />
+                  );
+                })}
+
+                {/* Línea guía vertical del mes activo */}
+                {revCoords[activeIdx] && (
+                  <line
+                    x1={revCoords[activeIdx][0]}
+                    y1={padTop}
+                    x2={revCoords[activeIdx][0]}
+                    y2={H - padBottom}
+                    stroke="#94A3B8"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                )}
+
+                {/* Áreas degradadas */}
+                <path d={revArea} fill="url(#revGradModern)" />
+                <path d={colArea} fill="url(#colGradModern)" />
+
+                {/* Curvas suaves */}
+                <path
+                  d={revLine}
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={colLine}
+                  fill="none"
+                  stroke="#059669"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Puntos interactivos */}
+                {revCoords.map(([x, y], idx) => {
+                  const isCurrent = idx === activeIdx;
+                  const [cx, cy] = colCoords[idx];
+                  return (
+                    <g
+                      key={idx}
+                      onMouseEnter={() => setHoveredMonthIdx(idx)}
+                      onClick={() => setHoveredMonthIdx(idx)}
+                      className="cursor-pointer"
                     >
-                      <div>{guestName}</div>
-                      <div className="text-xs font-normal text-[#5A697D]">
-                        {b.guestPhone || b.guest_phone || ""}
-                      </div>
-                    </th>
-                    <td className="border-b border-[#EFEFEF] py-3.5 px-4 text-xs font-medium text-[#5A697D]">
-                      {guestResidence}
-                    </td>
-                    <td className="border-b border-[#EFEFEF] py-3.5 px-4 font-medium text-[#1E293B]">
-                      {prop?.name || propId}
-                    </td>
-                    <td className="border-b border-[#EFEFEF] py-3.5 px-4 text-xs text-[#1E293B] font-semibold whitespace-nowrap">
-                      {formatDateDDMMAAAA(checkIn)} → {formatDateDDMMAAAA(checkOut)}
-                    </td>
-                    <td className="border-b border-[#EFEFEF] py-3.5 px-4 font-bold text-[#1E293B] tabular-nums">
-                      ${totalAmount.toLocaleString("es-AR")}
-                    </td>
-                    <td className="border-b border-[#EFEFEF] py-3.5 px-4">
-                      <span
-                        style={{ backgroundColor: bg, color }}
-                        className="inline-flex rounded-full px-3 py-1 text-xs font-bold"
-                      >
-                        {label}
-                      </span>
-                    </td>
-                  </tr>
+                      <rect
+                        x={x - 32}
+                        y={0}
+                        width={64}
+                        height={H}
+                        fill="transparent"
+                      />
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={isCurrent ? 5 : 3.5}
+                        fill="#059669"
+                        stroke="white"
+                        strokeWidth="2"
+                      />
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={isCurrent ? 6.5 : 4.5}
+                        fill="#2563EB"
+                        stroke="white"
+                        strokeWidth="2.5"
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* Etiquetas interactivas por mes al pie de la curva */}
+            <div className="grid grid-cols-6 gap-1.5 mt-3">
+              {points.map((p, idx) => {
+                const isCurrent = idx === activeIdx;
+                return (
+                  <button
+                    key={p.full}
+                    type="button"
+                    onMouseEnter={() => setHoveredMonthIdx(idx)}
+                    onClick={() => setHoveredMonthIdx(idx)}
+                    className={`rounded-xl py-2 px-1.5 text-center transition-all cursor-pointer border ${
+                      isCurrent
+                        ? "bg-[#1E293B] text-white border-[#1E293B] shadow-2xs"
+                        : "bg-[#F8FAFC] text-[#5A697D] border-transparent hover:border-[#D7E0EB] hover:text-[#1E293B]"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{p.short}</div>
+                    <div
+                      className={`text-[10px] font-semibold tabular-nums mt-0.5 ${
+                        isCurrent ? "text-emerald-300" : "text-[#5A697D]"
+                      }`}
+                    >
+                      {p.revenue > 0
+                        ? `$${Math.round(p.revenue / 1000).toLocaleString("es-AR")}k`
+                        : "$0"}
+                    </div>
+                  </button>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Listado de Reservas Mejorado con Colores del Calendario y Botón Editar */}
+      <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-5 sm:p-7 border border-[#D7E0EB] shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 className="text-lg font-bold text-[#1E293B]">
+              Reservas de la Temporada ({sortedBookings.length})
+            </h3>
+            <p className="text-xs text-[#5A697D]">
+              Colores sincronizados con el calendario · Tocá Editar para modificar datos, pagos o color
+            </p>
+          </div>
+          {onGoToReservas && (
+            <button
+              type="button"
+              onClick={onGoToReservas}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D7E0EB] bg-[#F8FAFC] hover:bg-[#1E293B] hover:text-white px-4 py-2 text-xs font-bold text-[#1E293B] transition-colors cursor-pointer"
+            >
+              <span>Ver gestión completa</span>
+              <ArrowUpRight className="size-3.5" />
+            </button>
+          )}
         </div>
+
+        {sortedBookings.length === 0 ? (
+          <div className="rounded-2xl bg-[#F8FAFC] border border-dashed border-[#D7E0EB] p-8 text-center text-xs text-[#5A697D]">
+            Todavía no hay reservas registradas.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {sortedBookings.map((b) => {
+              const propId = b.propertyId || b.property_id;
+              const prop =
+                propertiesList.find((p) => p.id === propId) || b.property;
+              const { label, color, bg } = getStatusLabel(b.status);
+              const guestName = b.guestName || b.guest_name;
+              const guestPhone = b.guestPhone || b.guest_phone || "";
+              const guestResidence =
+                b.guestResidence || b.guest_residence || b.guestEmail || "Las Toninas";
+              const checkIn = b.checkIn || b.check_in;
+              const checkOut = b.checkOut || b.check_out;
+              const totalAmount = Number(b.totalAmount || b.total_amount || 0);
+              const depositPaid = Number(b.depositPaid || b.deposit_paid || 0);
+              const pending = Math.max(0, totalAmount - depositPaid);
+              const bColor = bookingColorMap[b.id] || CONTRAST_PALETTE[0];
+
+              return (
+                <div
+                  key={b.id}
+                  style={{
+                    backgroundColor: hexToRgba(bColor.bg, 0.08),
+                    borderColor: hexToRgba(bColor.bg, 0.25),
+                    borderLeftWidth: "5px",
+                    borderLeftColor: bColor.bg,
+                  }}
+                  className="rounded-2xl border p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-all hover:shadow-xs"
+                >
+                  {/* Columna 1: Color + Huésped + Residencia + Teléfono */}
+                  <div className="flex items-start sm:items-center gap-3 min-w-0 lg:w-[28%]">
+                    <span
+                      style={{ backgroundColor: bColor.bg }}
+                      className="size-3.5 rounded-full shrink-0 mt-1 sm:mt-0 border-2 border-white shadow-2xs"
+                      title={bColor.name}
+                    />
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm sm:text-base text-[#1E293B] truncate">
+                        {guestName}
+                      </div>
+                      <div className="text-xs text-[#5A697D] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-medium truncate">{guestResidence}</span>
+                        {guestPhone && (
+                          <>
+                            <span>·</span>
+                            <span className="tabular-nums">{guestPhone}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Columna 2: Unidad y Fechas */}
+                  <div className="flex flex-wrap items-center gap-2 lg:w-[30%]">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-white/90 border border-white px-2.5 py-1 text-xs font-bold text-[#1E293B] shadow-2xs">
+                      <Building2 className="size-3 text-[#5A697D]" />
+                      {prop?.name || propId}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-xs font-semibold text-[#1E293B] tabular-nums">
+                      <Calendar className="size-3 text-[#5A697D]" />
+                      {formatDateDDMMAAAA(checkIn)} → {formatDateDDMMAAAA(checkOut)}
+                    </span>
+                  </div>
+
+                  {/* Columna 3: Montos (Total y Saldo) */}
+                  <div className="flex items-center justify-between lg:justify-end gap-4 lg:w-[22%]">
+                    <div className="text-left lg:text-right tabular-nums">
+                      <div className="text-sm font-extrabold text-[#1E293B]">
+                        ${totalAmount.toLocaleString("es-AR")}
+                      </div>
+                      <div
+                        className={`text-[11px] font-bold ${
+                          pending > 0 ? "text-amber-800" : "text-emerald-700"
+                        }`}
+                      >
+                        {pending > 0
+                          ? `Resta $${pending.toLocaleString("es-AR")}`
+                          : "100% Saldado ✓"}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Columna 4: Estado + Botón Editar */}
+                  <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+                    <span
+                      style={{ backgroundColor: bg, color }}
+                      className="inline-flex rounded-full px-3 py-1 text-xs font-bold shadow-2xs"
+                    >
+                      {label}
+                    </span>
+                    {onEditBooking && (
+                      <button
+                        type="button"
+                        onClick={() => onEditBooking(b)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-[#1E293B] text-[#1E293B] hover:text-white border border-[#D7E0EB] px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="size-3.5" />
+                        <span>Editar</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Modal de Evolución de Reservas e Ingresos */}
@@ -3276,7 +3511,10 @@ export default function AdminPage() {
               siteSettings={siteSettings}
               onSaveSiteSettings={handleSaveSiteSettings}
               onOpenManualModal={() => setManualModalOpen(true)}
-              onGoToConfig={() => setActiveSection("configuracion")}
+              onEditBooking={(b) => setEditingBooking(b)}
+              onDeleteBooking={handleDeleteBooking}
+              onStatusUpdateBooking={handleStatusChange}
+              onGoToReservas={() => setActiveSection("reservas")}
             />
           )}
           {activeSection === "reservas" && (
