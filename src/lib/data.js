@@ -723,14 +723,24 @@ export function saveStoredExpenses(expenses) {
 
 // ─── Paleta de Colores Contrastantes para Reservas (Calendario y Tarjetas) ───
 export const CONTRAST_PALETTE = [
-  { bg: "#D97706", text: "#FFFFFF", name: "Ámbar Cálido", border: "#B45309" },     // 0: Naranja / Ámbar
-  { bg: "#1E293B", text: "#FFFFFF", name: "Azul Pizarra", border: "#0F172A" },     // 1: Azul marino oscuro
-  { bg: "#059669", text: "#FFFFFF", name: "Verde Esmeralda", border: "#047857" },  // 2: Verde intenso
-  { bg: "#4338CA", text: "#FFFFFF", name: "Índigo Profundo", border: "#3730A3" },  // 3: Azul índigo
-  { bg: "#BE123C", text: "#FFFFFF", name: "Rubí Carmesí", border: "#9F1239" },     // 4: Rojo rubí
-  { bg: "#0F766E", text: "#FFFFFF", name: "Verde Azulado", border: "#115E59" },    // 5: Teal oscuro
-  { bg: "#7C3AED", text: "#FFFFFF", name: "Violeta", border: "#6D28D9" },          // 6: Púrpura / Violeta
-  { bg: "#9A3412", text: "#FFFFFF", name: "Óxido Terracota", border: "#7C2D12" },  // 7: Terracota profundo
+  { bg: "#D97706", text: "#FFFFFF", name: "Ámbar Cálido", border: "#B45309" },      // 0
+  { bg: "#1E293B", text: "#FFFFFF", name: "Azul Pizarra", border: "#0F172A" },      // 1
+  { bg: "#059669", text: "#FFFFFF", name: "Verde Esmeralda", border: "#047857" },   // 2
+  { bg: "#4338CA", text: "#FFFFFF", name: "Índigo Profundo", border: "#3730A3" },   // 3
+  { bg: "#BE123C", text: "#FFFFFF", name: "Rubí Carmesí", border: "#9F1239" },      // 4
+  { bg: "#0F766E", text: "#FFFFFF", name: "Verde Azulado", border: "#115E59" },     // 5
+  { bg: "#7C3AED", text: "#FFFFFF", name: "Violeta", border: "#6D28D9" },           // 6
+  { bg: "#9A3412", text: "#FFFFFF", name: "Óxido Terracota", border: "#7C2D12" },   // 7
+  { bg: "#1D4ED8", text: "#FFFFFF", name: "Azul Rey", border: "#1E40AF" },          // 8
+  { bg: "#C026D3", text: "#FFFFFF", name: "Fucsia Intenso", border: "#A21CAF" },    // 9
+  { bg: "#15803D", text: "#FFFFFF", name: "Verde Bosque", border: "#166534" },      // 10
+  { bg: "#0369A1", text: "#FFFFFF", name: "Cian Profundo", border: "#075985" },     // 11
+  { bg: "#6B21A8", text: "#FFFFFF", name: "Ciruela Real", border: "#581C87" },      // 12
+  { bg: "#BE185D", text: "#FFFFFF", name: "Magenta", border: "#9D174D" },           // 13
+  { bg: "#78350F", text: "#FFFFFF", name: "Café Espresso", border: "#451A03" },     // 14
+  { bg: "#4D7C0F", text: "#FFFFFF", name: "Oliva Oscuro", border: "#3F6212" },      // 15
+  { bg: "#334155", text: "#FFFFFF", name: "Grafito", border: "#1E293B" },           // 16
+  { bg: "#DC2626", text: "#FFFFFF", name: "Rojo Coral", border: "#B91C1C" },        // 17
 ];
 
 export function hexToRgba(hex, alpha = 0.12) {
@@ -740,6 +750,34 @@ export function hexToRgba(hex, alpha = 0.12) {
   const g = parseInt(clean.substring(2, 4), 16) || 0;
   const b = parseInt(clean.substring(4, 6), 16) || 0;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+export function extractBookingColor(bookingOrNotes) {
+  if (!bookingOrNotes) return null;
+  if (typeof bookingOrNotes === "object") {
+    if (bookingOrNotes.color && typeof bookingOrNotes.color === "object" && bookingOrNotes.color.bg) {
+      return bookingOrNotes.color;
+    }
+    const raw = String(
+      bookingOrNotes.notes || bookingOrNotes.guest_notes || bookingOrNotes.guestNotes || ""
+    );
+    return extractBookingColor(raw);
+  }
+  const match = String(bookingOrNotes).match(/<!--COLOR:([\s\S]*?)-->/);
+  if (match && match[1]) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      if (parsed && parsed.bg) {
+        return {
+          bg: parsed.bg,
+          text: parsed.text || "#FFFFFF",
+          name: parsed.name || "Personalizado",
+          border: parsed.border || parsed.bg,
+        };
+      }
+    } catch {}
+  }
+  return null;
 }
 
 export function getBookingColorMap(bookings = [], propertiesList = []) {
@@ -761,8 +799,9 @@ export function getBookingColorMap(bookings = [], propertiesList = []) {
     const propOffset = (propIdx * 3) % CONTRAST_PALETTE.length;
 
     propBookings.forEach((b, idx) => {
-      if (b.color && typeof b.color === "object" && b.color.bg) {
-        map[b.id] = b.color;
+      const customColor = extractBookingColor(b);
+      if (customColor) {
+        map[b.id] = customColor;
       } else {
         const paletteIndex = (propOffset + idx * 2) % CONTRAST_PALETTE.length;
         map[b.id] = CONTRAST_PALETTE[paletteIndex];
@@ -772,23 +811,94 @@ export function getBookingColorMap(bookings = [], propertiesList = []) {
 
   (bookings || []).forEach((b, idx) => {
     if (!map[b.id]) {
-      map[b.id] = CONTRAST_PALETTE[idx % CONTRAST_PALETTE.length];
+      const customColor = extractBookingColor(b);
+      map[b.id] = customColor || CONTRAST_PALETTE[idx % CONTRAST_PALETTE.length];
     }
   });
 
   return map;
 }
 
-// ─── Helpers de Pagos Parciales y Cuotas de Reserva ─────────────────────────
-export function getCleanNotes(notes) {
-  if (!notes) return "";
-  return String(notes).replace(/<!--PAYMENTS:[\s\S]*?-->/g, "").trim();
+// ─── Cotización del Dólar del Día (Argentina - DolarAPI) ────────────────────
+export const STORAGE_KEY_USD_RATE = "toninas_usd_rate_v1";
+
+export function getCachedUsdRate() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_USD_RATE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.blueVenta || parsed.oficialVenta)) {
+      return parsed;
+    }
+  } catch {}
+  return null;
 }
 
-export function packNotesWithPayments(notes, payments) {
+export async function fetchUsdExchangeRate() {
+  const cached = getCachedUsdRate();
+  // Reutilizar caché si tiene menos de 15 minutos
+  if (cached && cached.fetchedAt && Date.now() - cached.fetchedAt < 15 * 60 * 1000) {
+    return cached;
+  }
+
+  try {
+    const [blueRes, oficialRes] = await Promise.allSettled([
+      fetch("https://dolarapi.com/v1/dolares/blue").then((r) => (r.ok ? r.json() : null)),
+      fetch("https://dolarapi.com/v1/dolares/oficial").then((r) => (r.ok ? r.json() : null)),
+    ]);
+
+    const blue = blueRes.status === "fulfilled" ? blueRes.value : null;
+    const oficial = oficialRes.status === "fulfilled" ? oficialRes.value : null;
+
+    if (blue?.venta || oficial?.venta) {
+      const rateData = {
+        blueCompra: Number(blue?.compra) || null,
+        blueVenta: Number(blue?.venta) || null,
+        oficialCompra: Number(oficial?.compra) || null,
+        oficialVenta: Number(oficial?.venta) || null,
+        updatedAt: blue?.fechaActualizacion || oficial?.fechaActualizacion || new Date().toISOString(),
+        fetchedAt: Date.now(),
+      };
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(STORAGE_KEY_USD_RATE, JSON.stringify(rateData));
+        } catch {}
+      }
+      return rateData;
+    }
+  } catch {}
+
+  return cached || null;
+}
+
+// ─── Helpers de Pagos Parciales, Color y Notas de Reserva ───────────────────
+export function getCleanNotes(notes) {
+  if (!notes) return "";
+  return String(notes)
+    .replace(/<!--PAYMENTS:[\s\S]*?-->/g, "")
+    .replace(/<!--COLOR:[\s\S]*?-->/g, "")
+    .trim();
+}
+
+export function packNotesWithPayments(notes, payments, color = null) {
   const clean = getCleanNotes(notes);
-  if (!Array.isArray(payments) || payments.length === 0) return clean;
-  return `${clean}${clean ? "\n" : ""}<!--PAYMENTS:${JSON.stringify(payments)}-->`;
+  const parts = [];
+  if (clean) parts.push(clean);
+  if (Array.isArray(payments) && payments.length > 0) {
+    parts.push(`<!--PAYMENTS:${JSON.stringify(payments)}-->`);
+  }
+  if (color && typeof color === "object" && color.bg) {
+    parts.push(
+      `<!--COLOR:${JSON.stringify({
+        bg: color.bg,
+        text: color.text || "#FFFFFF",
+        name: color.name || "Personalizado",
+        border: color.border || color.bg,
+      })}-->`
+    );
+  }
+  return parts.join("\n");
 }
 
 export function normalizeBookingPayments(booking) {

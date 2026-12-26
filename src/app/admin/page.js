@@ -17,15 +17,20 @@ import {
   calculateStayPrice,
   isDateRangeAvailable,
   EXPENSE_CATEGORIES,
+  CONTRAST_PALETTE,
   hexToRgba,
   getBookingColorMap,
+  extractBookingColor,
   normalizeBookingPayments,
   getCleanNotes,
   getAttributionLabel,
+  fetchUsdExchangeRate,
+  getCachedUsdRate,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import BookingCalendar from "@/components/BookingCalendar";
 import PropiedadesAdmin from "@/components/PropiedadesAdmin";
+import RevenueEvolutionModal from "@/components/RevenueEvolutionModal";
 import {
   getBookings,
   getProperties,
@@ -497,6 +502,7 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
   const [paymentMethod, setPaymentMethod] = useState("Transferencia");
   const [status, setStatus] = useState("confirmed");
   const [notes, setNotes] = useState("");
+  const [selectedColor, setSelectedColor] = useState(null);
   const [saving, setSaving] = useState(false);
   const [collisionWarning, setCollisionWarning] = useState(false);
   const [recalcNotice, setRecalcNotice] = useState("");
@@ -530,6 +536,7 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
       setPaymentMethod(booking.paymentMethod || booking.payment_method || "Transferencia");
       setStatus(booking.status || "confirmed");
       setNotes(getCleanNotes(booking.notes || booking.guest_notes || ""));
+      setSelectedColor(extractBookingColor(booking));
       setCollisionWarning(false);
       setRecalcNotice("");
 
@@ -664,6 +671,7 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
         notes: notes.trim(),
         guest_notes: notes.trim(),
         payments: paymentsList,
+        color: selectedColor,
       };
 
       await onSave(booking.id, updatedData);
@@ -964,6 +972,77 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
               onChange={(e) => setNotes(e.target.value)}
               className="w-full rounded-xl bg-[#EFEFEF]/70 border border-[#D7E0EB] px-3.5 py-2 text-sm text-[#1E293B]"
             />
+          </div>
+
+          {/* Selector de Color para Calendario y Tarjetas */}
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#D7E0EB] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  style={{ backgroundColor: selectedColor?.bg || "#64748B" }}
+                  className="size-4 rounded-full border-2 border-white shadow-xs shrink-0"
+                />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                  Color en Calendario y Tarjetas
+                </span>
+                <span className="text-[11px] text-[#5A697D] font-medium">
+                  ({selectedColor ? selectedColor.name : "Automático"})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#D7E0EB] text-[11px] font-semibold text-[#1E293B] cursor-pointer hover:bg-[#EFEFEF] transition-colors">
+                  <span>Libre</span>
+                  <input
+                    type="color"
+                    value={selectedColor?.bg || "#1E293B"}
+                    onChange={(e) =>
+                      setSelectedColor({
+                        bg: e.target.value,
+                        text: "#FFFFFF",
+                        name: "Personalizado",
+                        border: e.target.value,
+                      })
+                    }
+                    className="size-4 cursor-pointer border-0 bg-transparent p-0"
+                    title="Elegir cualquier color personalizado"
+                  />
+                </label>
+                {selectedColor && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedColor(null)}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#D7E0EB] text-[11px] font-semibold text-[#5A697D] hover:text-[#1E293B] cursor-pointer"
+                  >
+                    Automático
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {CONTRAST_PALETTE.map((c) => {
+                const isActive =
+                  selectedColor?.bg?.toLowerCase() === c.bg.toLowerCase();
+                return (
+                  <button
+                    key={c.bg}
+                    type="button"
+                    onClick={() => setSelectedColor(c)}
+                    title={c.name}
+                    aria-label={`Color ${c.name}`}
+                    style={{ backgroundColor: c.bg }}
+                    className={`size-7 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
+                      isActive
+                        ? "ring-2 ring-offset-2 ring-[#1E293B] scale-110 shadow-sm"
+                        : "hover:scale-110 opacity-90 hover:opacity-100"
+                    }`}
+                  >
+                    {isActive && <Check className="size-3.5 text-white stroke-[3]" />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* ═══════════════════════════════════════════════════════════════ */}
@@ -1305,6 +1384,14 @@ function DashboardSection({
   const [depositInput, setDepositInput] = useState(siteSettings?.depositPercentage || 50);
   const [savingDeposit, setSavingDeposit] = useState(false);
   const [savedDepositOk, setSavedDepositOk] = useState(false);
+  const [evolutionModalOpen, setEvolutionModalOpen] = useState(false);
+  const [usdRate, setUsdRate] = useState(() => getCachedUsdRate());
+
+  useEffect(() => {
+    fetchUsdExchangeRate().then((rate) => {
+      if (rate) setUsdRate(rate);
+    });
+  }, []);
 
   useEffect(() => {
     if (siteSettings?.whatsappNumber) {
@@ -1390,27 +1477,59 @@ function DashboardSection({
 
       {/* Top Banner Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Hero Balance Card */}
-        <div className="xl:col-span-5 rounded-[1.75rem] md:rounded-[2.25rem] bg-[#1E293B] text-white p-7 sm:p-8 flex flex-col justify-between min-h-[210px]">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-white/70">
-              Ingresos Totales Proyectados
-            </span>
-            <div className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
-              ${totalRevenue.toLocaleString("es-AR")}
-            </div>
-          </div>
+        {/* Hero Balance Card (Click para ver Modal de Evolución de Reservas) */}
+        {(() => {
+          const activeUsdRate = usdRate?.blueVenta || usdRate?.oficialVenta || null;
+          const usdLabel = usdRate?.blueVenta ? "Dólar Blue" : "Dólar Oficial";
+          const totalRevenueUsd = activeUsdRate ? Math.round(totalRevenue / activeUsdRate) : null;
+          return (
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setEvolutionModalOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setEvolutionModalOpen(true);
+                }
+              }}
+              className="xl:col-span-5 rounded-[1.75rem] md:rounded-[2.25rem] bg-[#1E293B] hover:bg-[#0F172A] text-white p-7 sm:p-8 flex flex-col justify-between min-h-[210px] cursor-pointer transition-all group shadow-xs hover:shadow-lg ring-1 ring-white/10 hover:ring-white/25"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-white/70">
+                    Ingresos Totales Proyectados
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 group-hover:bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 transition-colors">
+                    <span>Ver evolución</span>
+                    <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+                <div className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
+                  ${totalRevenue.toLocaleString("es-AR")}
+                </div>
+                {totalRevenueUsd !== null && (
+                  <div className="mt-1 text-xs sm:text-sm font-medium text-emerald-300/90 tabular-nums">
+                    ≈ US$ {totalRevenueUsd.toLocaleString("es-AR")}{" "}
+                    <span className="text-[11px] text-white/55 font-normal">
+                      ({usdLabel} ${activeUsdRate.toLocaleString("es-AR")})
+                    </span>
+                  </div>
+                )}
+              </div>
 
-          <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-              <TrendingUp className="size-3.5" />
-              <span>Temporada Activa</span>
-            </span>
-            <span className="text-xs sm:text-sm text-white/85 font-medium">
-              Señas cobradas: <strong>${totalDeposits.toLocaleString("es-AR")}</strong>
-            </span>
-          </div>
-        </div>
+              <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                  <TrendingUp className="size-3.5" />
+                  <span>Temporada Activa</span>
+                </span>
+                <span className="text-xs sm:text-sm text-white/85 font-medium">
+                  Señas cobradas: <strong>${totalDeposits.toLocaleString("es-AR")}</strong>
+                </span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 4 Metric Cards */}
         <div className="xl:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -1684,6 +1803,15 @@ function DashboardSection({
           </table>
         </div>
       </div>
+
+      {/* Modal de Evolución de Reservas e Ingresos */}
+      <RevenueEvolutionModal
+        isOpen={evolutionModalOpen}
+        onClose={() => setEvolutionModalOpen(false)}
+        bookings={bookings}
+        propertiesList={propertiesList}
+        usdRate={usdRate}
+      />
 
       {/* Modal para Editar Porcentaje de Seña Base */}
       {editingDepositModal && (

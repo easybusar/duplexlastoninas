@@ -13,6 +13,7 @@ import {
   getCleanNotes,
   packNotesWithPayments,
   normalizeBookingPayments,
+  extractBookingColor,
 } from "./data";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -310,6 +311,7 @@ export async function getBookings(filters = {}) {
           : [rawSource, null];
         const rawNotes = b.guest_notes || b.notes || "";
         const payments = normalizeBookingPayments({ ...b, notes: rawNotes });
+        const bookingColor = extractBookingColor(rawNotes);
         const cleanNotes = getCleanNotes(rawNotes);
         const totalPaid = payments.length > 0
           ? payments.reduce((acc, p) => acc + (parseFloat(p.amount) || 0), 0)
@@ -332,6 +334,7 @@ export async function getBookings(filters = {}) {
           source: cleanSource || "web",
           notes: cleanNotes,
           payments,
+          color: bookingColor,
           createdAt: b.created_at || new Date().toISOString(),
         };
       });
@@ -348,6 +351,7 @@ export async function getBookings(filters = {}) {
   let local = getStoredBookings().map((b) => {
     const rawNotes = b.notes || b.guest_notes || "";
     const payments = normalizeBookingPayments(b);
+    const bookingColor = b.color || extractBookingColor(rawNotes);
     const cleanNotes = getCleanNotes(rawNotes);
     const totalPaid = payments.length > 0
       ? payments.reduce((acc, p) => acc + (parseFloat(p.amount) || 0), 0)
@@ -356,6 +360,7 @@ export async function getBookings(filters = {}) {
       ...b,
       notes: cleanNotes,
       payments,
+      color: bookingColor,
       depositPaid: totalPaid,
     };
   });
@@ -409,7 +414,8 @@ export async function createBooking(bookingData) {
     ? payments.reduce((acc, p) => acc + (parseFloat(p.amount) || 0), 0)
     : initialDeposit;
 
-  const packedNotes = packNotesWithPayments(cleanNotes, payments);
+  const bookingColor = bookingData.color || extractBookingColor(rawNotes);
+  const packedNotes = packNotesWithPayments(cleanNotes, payments, bookingColor);
 
   const normalized = {
     id: newId,
@@ -430,6 +436,7 @@ export async function createBooking(bookingData) {
     paymentMethod: bookingData.payment_method || bookingData.paymentMethod || "Transferencia",
     notes: cleanNotes,
     payments,
+    color: bookingColor,
     source: bookingData.source || "web",
     createdAt: new Date().toISOString(),
   };
@@ -486,7 +493,11 @@ export async function updateBooking(bookingId, updatedData) {
 
   const rawNotes = updatedData.notes ?? updatedData.guest_notes ?? existing.notes ?? "";
   const cleanNotes = getCleanNotes(rawNotes);
-  const packedNotes = packNotesWithPayments(cleanNotes, newPayments);
+  const finalColor =
+    updatedData.color !== undefined
+      ? updatedData.color
+      : existing.color || extractBookingColor(existing);
+  const packedNotes = packNotesWithPayments(cleanNotes, newPayments, finalColor);
 
   const merged = {
     ...existing,
@@ -498,6 +509,7 @@ export async function updateBooking(bookingId, updatedData) {
     deposit_paid: depositVal,
     notes: cleanNotes,
     payments: newPayments,
+    color: finalColor,
     updatedAt: new Date().toISOString(),
   };
 
@@ -582,7 +594,8 @@ export async function recordPayment(paymentData) {
       const updatedPayments = [...existingPayments, newPayment];
       const newPaid = updatedPayments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
       const cleanNotes = getCleanNotes(b.notes || b.guest_notes || "");
-      const packedNotes = packNotesWithPayments(cleanNotes, updatedPayments);
+      const existingColor = b.color || extractBookingColor(b);
+      const packedNotes = packNotesWithPayments(cleanNotes, updatedPayments, existingColor);
 
       updatedBooking = {
         ...b,
@@ -590,6 +603,7 @@ export async function recordPayment(paymentData) {
         deposit_paid: newPaid,
         payments: updatedPayments,
         notes: cleanNotes,
+        color: existingColor,
         guest_notes: packedNotes,
       };
       return updatedBooking;

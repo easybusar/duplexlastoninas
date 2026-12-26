@@ -22,9 +22,12 @@ import {
   normalizeBookingPayments,
   getCleanNotes,
   getStoredSiteSettings,
+  fetchUsdExchangeRate,
+  getCachedUsdRate,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import BookingCalendar from "@/components/BookingCalendar";
+import RevenueEvolutionModal from "@/components/RevenueEvolutionModal";
 import {
   LogIn,
   LogOut,
@@ -604,12 +607,21 @@ function FinanzasCuidadorSection({
   onBack,
 }) {
   const [showAmounts, setShowAmounts] = useState(true);
+  const [usdRate, setUsdRate] = useState(() => getCachedUsdRate());
+  const [evolutionModalOpen, setEvolutionModalOpen] = useState(false);
 
-  const totalCollected = bookings.reduce(
+  useEffect(() => {
+    fetchUsdExchangeRate().then((rate) => {
+      if (rate) setUsdRate(rate);
+    });
+  }, []);
+
+  const activeBookings = (bookings || []).filter((b) => b.status !== "cancelled");
+  const totalCollected = activeBookings.reduce(
     (s, b) => s + (b.depositPaid || b.deposit_paid || 0),
     0
   );
-  const totalRevenue = bookings.reduce(
+  const totalRevenue = activeBookings.reduce(
     (s, b) => s + (b.totalAmount || b.total_amount || 0),
     0
   );
@@ -619,6 +631,9 @@ function FinanzasCuidadorSection({
     0
   );
   const netBalance = totalCollected - totalExpenses;
+  const activeUsdRate = usdRate?.blueVenta || usdRate?.oficialVenta || null;
+  const usdLabel = usdRate?.blueVenta ? "Blue" : "Oficial";
+  const totalRevenueUsd = activeUsdRate ? Math.round(totalRevenue / activeUsdRate) : null;
 
   const mask = (val) => (showAmounts ? `$${Number(val).toLocaleString("es-AR")}` : "••••••");
 
@@ -681,15 +696,42 @@ function FinanzasCuidadorSection({
 
       {/* Grid de Métricas */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="col-span-2 sm:col-span-1 rounded-[1.5rem] bg-white/95 backdrop-blur-sm p-4 sm:p-5 border-2 border-[#1E293B]/15 shadow-2xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#5A697D]">
-            Total General Estadías
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (showAmounts) setEvolutionModalOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === " ") && showAmounts) {
+              e.preventDefault();
+              setEvolutionModalOpen(true);
+            }
+          }}
+          className={`col-span-2 sm:col-span-1 rounded-[1.5rem] bg-white/95 backdrop-blur-sm p-4 sm:p-5 border-2 border-[#1E293B]/15 shadow-2xs transition-all ${
+            showAmounts ? "cursor-pointer hover:border-[#1E293B]/40 hover:shadow-md group" : ""
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#5A697D]">
+              Total General Estadías
+            </div>
+            {showAmounts && (
+              <ArrowUpRight className="size-3.5 text-[#5A697D] group-hover:text-[#1E293B] shrink-0" />
+            )}
           </div>
           <div className="mt-2 text-xl sm:text-2xl font-extrabold text-[#1E293B] tabular-nums">
             {mask(totalRevenue)}
           </div>
+          {totalRevenueUsd !== null && (
+            <div className="mt-0.5 text-[11px] font-semibold text-emerald-700 tabular-nums">
+              {showAmounts
+                ? `≈ US$ ${totalRevenueUsd.toLocaleString("es-AR")} (${usdLabel} $${activeUsdRate.toLocaleString("es-AR")})`
+                : "≈ US$ ••••"}
+            </div>
+          )}
           <div className="text-[10px] text-[#5A697D] mt-1">
-            Cobrado + Saldo ({bookings.length} reservas)
+            Cobrado + Saldo ({activeBookings.length} reservas)
           </div>
         </div>
 
@@ -820,6 +862,14 @@ function FinanzasCuidadorSection({
           </div>
         )}
       </div>
+
+      {/* Modal de Evolución de Reservas e Ingresos */}
+      <RevenueEvolutionModal
+        isOpen={evolutionModalOpen}
+        onClose={() => setEvolutionModalOpen(false)}
+        bookings={bookings}
+        usdRate={usdRate}
+      />
     </div>
   );
 }
