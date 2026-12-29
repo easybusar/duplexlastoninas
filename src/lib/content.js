@@ -42,7 +42,7 @@ export const siteContent = {
   // ─── 3. PORTADA PRINCIPAL (HERO CON VIDEO, SEO & GOOGLE ADS) ────────────────
   hero: {
     videoUrl: "/videos/portada.mp4",
-    posterImage: "/fotos/FRENTE/DUPLEX1.jpg",
+    posterImage: "/fotos/lt2027/frente/frente-06.jpg",
     title: "Alquiler Duplex en Las Toninas",
     subtitle:
       "Tu mejor opción de alquiler de temporada a 400 metros del mar. 4 Dúplex y 1 Departamento totalmente equipados con parrilla propia y espacio para estacionar al frente en la zona de playas más amplias. Trato directo con dueño, sin comisiones ni intermediarios.",
@@ -170,14 +170,19 @@ export const siteContent = {
         subtitle: "Arena ancha y mar sereno todo el día a 400m del complejo",
       },
       {
-        src: "/fotos/FRENTE/DUPLEX1.jpg",
+        src: "/fotos/lt2027/frente/frente-06.jpg",
         title: "Frente de los Dúplex",
         subtitle: "Calle 12 Nº 495 · Espacio para estacionar en la puerta al frente",
       },
       {
-        src: "/fotos/DUPLEX/LT DUPLEX 13.jpg",
+        src: "/fotos/lt2027/duplex-3/duplex-3-01.jpg",
         title: "Interiores Luminosos y Equipados",
         subtitle: "Ambientes cómodos pensados para hasta 6 personas",
+      },
+      {
+        src: "/fotos/lt2027/duplex-4/duplex-4-04.jpg",
+        title: "Patio Privado con Parrilla Individual",
+        subtitle: "Cada unidad cuenta con su propio espacio al aire libre",
       },
       {
         src: "/fotos/DEPARTAMENTO/LT DEPTO 1.jpg",

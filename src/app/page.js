@@ -776,7 +776,7 @@ const UNIT_VIDEOS = [
     badge: "Hasta 6 pers.",
     subtitle: "Recorrido real por dentro de los dúplex de 2 plantas con cocina equipada y parrilla propia.",
     videoUrl: "/videos/DUPLEX.mp4",
-    poster: "/fotos/FRENTE/DUPLEX1.jpg",
+    poster: "/fotos/lt2027/frente/frente-06.jpg",
     reserveHref: "/reservar?property=duplex-1",
     whatsappText:
       "Hola! Acabo de ver el video recorrido de los Dúplex (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",

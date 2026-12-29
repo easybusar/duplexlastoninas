@@ -52,7 +52,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/fotos/FRENTE/DUPLEX1.jpg",
+        url: "/fotos/lt2027/frente/frente-06.jpg",
         width: 1200,
         height: 630,
         alt: "Alquiler de Dúplex en Las Toninas - Calle 12 Nº 495",
@@ -64,7 +64,7 @@ export const metadata = {
     title: "Alquiler Duplex en Las Toninas | Alquiler de Temporada Directo Dueño",
     description:
       "4 Dúplex y 1 Departamento totalmente equipados a 400 metros del mar en Las Toninas. Alquiler directo con su dueño sin comisión.",
-    images: ["/fotos/FRENTE/DUPLEX1.jpg"],
+    images: ["/fotos/lt2027/frente/frente-06.jpg"],
   },
   icons: {
     icon: [
@@ -107,9 +107,9 @@ export default function RootLayout({ children }) {
         url: "https://duplexlastoninas.com.ar/",
         logo: "https://duplexlastoninas.com.ar/logo.png",
         image: [
-          "https://duplexlastoninas.com.ar/fotos/FRENTE/DUPLEX1.jpg",
+          "https://duplexlastoninas.com.ar/fotos/lt2027/frente/frente-06.jpg",
           "https://duplexlastoninas.com.ar/fotos/escolleras-playa.png",
-          "https://duplexlastoninas.com.ar/fotos/DUPLEX/LT%20DUPLEX%2013.jpg",
+          "https://duplexlastoninas.com.ar/fotos/lt2027/duplex-3/duplex-3-01.jpg",
         ],
         description:
           "Complejo de 4 Dúplex (hasta 6 personas) y 1 Departamento en primer piso (hasta 5 personas) de alquiler por temporada en Calle 12 Nº 495, Las Toninas, Partido de La Costa, Buenos Aires. A 400 metros reales del mar en la zona de playas amplias protegidas por escolleras. Trato directo con dueño sin comisión inmobiliaria.",
