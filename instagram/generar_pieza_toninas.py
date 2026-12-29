@@ -422,7 +422,9 @@ def build_base_video_track(ffmpeg, scenes, out_raw_mp4, width=1080, height=1920)
             if ext in {".jpg", ".jpeg", ".png", ".webp"}:
                 frames = int(dur * 30)
                 vf = (
-                    f"scale=2160:-2,zoompan=z='min(zoom+0.0006,1.10)':d={frames}:"
+                    f"scale={width*2}:{height*2}:force_original_aspect_ratio=increase,"
+                    f"crop={width*2}:{height*2},"
+                    f"zoompan=z='min(zoom+0.0006,1.10)':d={frames}:"
                     f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}:fps=30,"
                     f"setsar=1,format=yuv420p"
                 )

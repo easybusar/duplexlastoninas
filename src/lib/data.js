@@ -256,11 +256,15 @@ export function getStoredBookings() {
   }
 }
 
-export function saveStoredBookings(bookings) {
+export function saveStoredBookings(bookings, emitEvent = true) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(bookings));
-    window.dispatchEvent(new Event("toninas_bookings_changed"));
+    const nextRaw = JSON.stringify(bookings);
+    const prevRaw = localStorage.getItem(STORAGE_KEY_BOOKINGS);
+    localStorage.setItem(STORAGE_KEY_BOOKINGS, nextRaw);
+    if (emitEvent && prevRaw !== nextRaw) {
+      window.dispatchEvent(new Event("toninas_bookings_changed"));
+    }
   } catch (e) {
     console.warn("Error guardando reservas locales:", e);
   }
@@ -342,15 +346,19 @@ export function getStoredProperties() {
   }
 }
 
-export function saveStoredProperties(propsList) {
+export function saveStoredProperties(propsList, emitEvent = true) {
   if (typeof window === "undefined") return;
   try {
     const sanitized = (propsList || []).map((p) => ({
       ...p,
       amenities: sanitizeAmenities(p.amenities || [], p.type || "duplex"),
     }));
-    localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(sanitized));
-    window.dispatchEvent(new Event("toninas_properties_changed"));
+    const nextRaw = JSON.stringify(sanitized);
+    const prevRaw = localStorage.getItem(STORAGE_KEY_PROPERTIES);
+    localStorage.setItem(STORAGE_KEY_PROPERTIES, nextRaw);
+    if (emitEvent && prevRaw !== nextRaw) {
+      window.dispatchEvent(new Event("toninas_properties_changed"));
+    }
   } catch (e) {
     console.warn("Error guardando propiedades locales:", e);
   }
@@ -596,7 +604,7 @@ export function getStoredSiteSettings() {
   }
 }
 
-export function saveStoredSiteSettings(newSettings) {
+export function saveStoredSiteSettings(newSettings, emitEvent = true) {
   if (typeof window === "undefined") return defaultSiteSettings;
   try {
     const current = getStoredSiteSettings();
@@ -607,8 +615,12 @@ export function saveStoredSiteSettings(newSettings) {
         newSettings.whatsappNumber !== undefined ? newSettings.whatsappNumber : current.whatsappNumber
       ),
     };
-    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(merged));
-    window.dispatchEvent(new Event("toninas_settings_changed"));
+    const nextRaw = JSON.stringify(merged);
+    const prevRaw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+    localStorage.setItem(STORAGE_KEY_SETTINGS, nextRaw);
+    if (emitEvent && prevRaw !== nextRaw) {
+      window.dispatchEvent(new Event("toninas_settings_changed"));
+    }
     return merged;
   } catch {
     return defaultSiteSettings;
@@ -741,11 +753,15 @@ export function getStoredExpenses() {
   }
 }
 
-export function saveStoredExpenses(expenses) {
+export function saveStoredExpenses(expenses, emitEvent = true) {
   if (typeof window === "undefined") return [];
   try {
-    localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
-    window.dispatchEvent(new Event("toninas_expenses_changed"));
+    const nextRaw = JSON.stringify(expenses);
+    const prevRaw = localStorage.getItem(STORAGE_KEY_EXPENSES);
+    localStorage.setItem(STORAGE_KEY_EXPENSES, nextRaw);
+    if (emitEvent && prevRaw !== nextRaw) {
+      window.dispatchEvent(new Event("toninas_expenses_changed"));
+    }
     return expenses;
   } catch {
     return [];

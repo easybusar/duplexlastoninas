@@ -66,7 +66,7 @@ export async function getSiteSettings() {
 
     if (!error && data && data.description) {
       const parsed = JSON.parse(data.description);
-      return saveStoredSiteSettings(parsed);
+      return saveStoredSiteSettings(parsed, false);
     }
   } catch {}
   return localSettings;
@@ -143,7 +143,7 @@ export async function getProperties() {
       const configRow = data.find((r) => r.id === "site-settings" || r.type === "config");
       if (configRow && configRow.description) {
         try {
-          saveStoredSiteSettings(JSON.parse(configRow.description));
+          saveStoredSiteSettings(JSON.parse(configRow.description), false);
         } catch {}
       }
 
@@ -189,7 +189,7 @@ export async function getProperties() {
             images: hasValidRemoteImages ? remote.images : lp.images,
           };
         });
-      saveStoredProperties(merged);
+      saveStoredProperties(merged, false);
       return merged;
     }
   } catch {}
@@ -339,7 +339,7 @@ export async function getBookings(filters = {}) {
         };
       });
       if (!filters.status && !filters.propertyId && !filters.fromDate && !filters.toDate) {
-        saveStoredBookings(normalized);
+        saveStoredBookings(normalized, false);
       }
       return normalized;
     }
@@ -535,9 +535,13 @@ export async function updateBooking(bookingId, updatedData) {
     const { error } = await supabase.from("bookings").update(supabasePayload).eq("id", bookingId);
     if (error) {
       console.error("Error actualizando reserva en Supabase:", error);
+      throw new Error(error.message || "No se pudo guardar en Supabase");
     }
   } catch (err) {
     console.warn("Error actualizando reserva en Supabase:", err);
+    if (err instanceof Error && err.message && err.message.includes("No se pudo guardar")) {
+      throw err;
+    }
   }
 
   return merged;
@@ -677,7 +681,7 @@ export async function getExpenses() {
           createdAt: row.created_at,
         };
       });
-      saveStoredExpenses(parsed);
+      saveStoredExpenses(parsed, false);
       return parsed;
     }
   } catch (err) {

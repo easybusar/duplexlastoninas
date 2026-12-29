@@ -1,17 +1,18 @@
-# Episodio 02 — Parrilla Individual, Dúplex a 400m y Reserva Directa (Pendiente de Aprobación)
+# Episodio 02 — Parrilla Individual, Dúplex 2027 a 400m y Reserva Directa (Pendiente de Aprobación)
 
 * **Estado:** ⏳ Pendiente de Aprobación Previa (Única pieza activa en cola — Freno Anti-Acumulación)
-* **Día de Producción:** Martes 22/12/2026
-* **Material Base (100% Real, $0 API):**
-  * Escena 1 (`3.2 s`): [parrilla-asado.png](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/parrilla-asado.png) — Asado en la parrilla individual
-  * Escena 2 (`3.0 s`): [DUPLEX2.JPG](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX2.JPG) — Frente real de los 4 Dúplex en Calle 12 Nº 495
-  * Escena 3 (`2.8 s`): [LT DUPLEX 2.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/DUPLEX/LT%20DUPLEX%202.jpg) — Interior luminoso de 2 plantas
-  * Escena 4 (`2.8 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4) (`0.2s–3.0s`) — Toma aérea real sobre las playas amplias de Las Toninas
-  * Escena 5 (`2.7 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4) (`12.6s–15.3s`) — Panorámica aérea de la costa y barrio residencial
-* **Audio:** Mezcla libre de derechos (CC0 / Dominio Público) de **guitarra acústica cálida de verano + sonido real suave de olas de playa** ([verano_guitarra_y_olas_toninas_pd.ogg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/audio/verano_guitarra_y_olas_toninas_pd.ogg), `48 kHz AAC -14 LUFS`)
+* **Día de Actualización:** Martes 29/12/2026
+* **Material Base (100% Real · Fotos HD 2027 + Toma Aérea, $0 API):**
+  * Escena 1 (`2.8 s`): [duplex-4-04.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-4/duplex-4-04.jpg) — Patio privado verde con parrilla individual de ladrillo
+  * Escena 2 (`2.6 s`): [frente-06.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/frente/frente-06.jpg) — Frente soleado de los 4 Dúplex en Calle 12 Nº 495 (espacio descubierto al frente)
+  * Escena 3 (`2.6 s`): [duplex-3-01.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-3/duplex-3-01.jpg) — Living-comedor luminoso de 2 plantas, escalera y heladera con freezer
+  * Escena 4 (`2.4 s`): [duplex-2-08.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-2/duplex-2-08.jpg) — Comedor luminoso con salida al patio privado
+  * Escena 5 (`2.4 s`): [duplex-3-08.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-3/duplex-3-08.jpg) — Dormitorio amplio con salida al balcón
+  * Escena 6 (`3.2 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4) (`12.0s–15.2s`) — Toma aérea real sobre las playas amplias y escolleras de Las Toninas
+* **Audio (Con Ritmo Upbeat):** *"Paradise Found"* — Kevin MacLeod (`incompetech.com`), bajo licencia Creative Commons: By Attribution 4.0 ([paradise_found_ccby.mp3](file:///Users/orl/IA/Antigravity/toninas-app/instagram/audio/paradise_found_ccby.mp3), desde `18.2 s`, `48 kHz AAC -14 LUFS`)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate, animado en 3 capas)
 * **Archivos Finales Listos:**
-  * Instagram Reel / YouTube Short (`1080×1920`, `12.7 s`): [reel_ep02_parrilla_dueno_directo.mp4](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_ep02_parrilla_dueno_directo.mp4)
+  * Instagram Reel / YouTube Short (`1080×1920`, `13.8 s`): [reel_ep02_parrilla_dueno_directo.mp4](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_ep02_parrilla_dueno_directo.mp4)
   * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep02_parrilla_4x5.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/portada_ep02_parrilla_4x5.jpg)
 
 ---
@@ -33,6 +34,8 @@ En **Calle 12 Nº 495** disfrutás de un barrio residencial tranquilo y familiar
 📍 Ubicación a etiquetar: `Las Toninas`
 📍 @turismolacosta @laberintolastoninas @lastoninasmilugarenelmundo
 
+🎵 Música: "Paradise Found" Kevin MacLeod (incompetech.com) · CC BY 4.0
+
 #LasToninas #DuplexLasToninas #AlquilerLasToninas #VeranoEnLasToninas #PartidoDeLaCosta #CostaAtlantica #AlquilerDueñoDirecto #AlquilerTemporario #VacacionesEnLaCosta #VacacionesEnFamilia #PlayasDeLaCosta #LaberintoLasToninas
 
 ---
@@ -53,6 +56,9 @@ En **Calle 12 Nº 495** disfrutás de un barrio residencial tranquilo y familiar
   📲 Consultá disponibilidad por WhatsApp: https://wa.me/5491134610085
   🌐 Calendario online y reservas: https://duplexlastoninas.com.ar/reservar
   📸 Instagram oficial: https://www.instagram.com/duplexlastoninas_/
+
+  Música: "Paradise Found" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
 
   #LasToninas #AlquilerLasToninas #DuplexLasToninas #PartidoDeLaCosta #Shorts
   ```

@@ -491,7 +491,7 @@ function ManualBookingModal({ isOpen, onClose, onSave, propertiesList, siteSetti
 }
 
 // ─── Modal para Editar Reserva Existente ───────────────────────────────────
-function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, siteSettings }) {
+function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, siteSettings, bookings = [] }) {
   const [propertyId, setPropertyId] = useState("");
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
@@ -547,7 +547,10 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
       setNewPayMethod(booking.paymentMethod || booking.payment_method || "Transferencia");
       setNewPayNote("");
     }
-  }, [booking, propertiesList]);
+    // Solo reinicializamos al cambiar la reserva seleccionada, evitando que
+    // refrescos en segundo plano de propertiesList borren lo que el usuario edita.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking?.id]);
 
   const handleAddPayment = () => {
     const amt = parseFloat(newPayAmount);
@@ -591,15 +594,68 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
 
   const selectedProp = propertiesList.find((p) => p.id === propertyId);
 
-  // Comprobar colisión al cambiar fechas o unidad (excluyendo esta misma reserva)
+  const findConflictForUnit = (pid, cIn, cOut) => {
+    if (!pid || !cIn || !cOut || cOut <= cIn) return null;
+    const startDate = new Date(cIn);
+    const endDate = new Date(cOut);
+    const sourceBookings = Array.isArray(bookings) && bookings.length > 0 ? bookings : getStoredBookings();
+    return (
+      sourceBookings.find((b) => {
+        if (!b || b.status === "cancelled") return false;
+        if (booking && b.id === booking.id) return false;
+        const bPid = b.propertyId || b.property_id;
+        if (bPid !== pid) return false;
+        const bStart = new Date(b.checkIn || b.check_in);
+        const bEnd = new Date(b.checkOut || b.check_out);
+        return startDate < bEnd && endDate > bStart;
+      }) || null
+    );
+  };
+
+  const activeConflict =
+    checkIn && checkOut && propertyId && booking
+      ? findConflictForUnit(propertyId, checkIn, checkOut)
+      : null;
+
+  const freeAlternativeUnits =
+    checkIn && checkOut && checkOut > checkIn
+      ? propertiesList.filter((p) => p.id !== propertyId && !findConflictForUnit(p.id, checkIn, checkOut))
+      : [];
+
+  // Comprobar colisión en vivo al cambiar fechas o unidad (excluyendo esta misma reserva)
   useEffect(() => {
     if (checkIn && checkOut && propertyId && booking) {
-      const isAvailable = isDateRangeAvailable(propertyId, checkIn, checkOut, booking.id);
-      setCollisionWarning(!isAvailable);
+      setCollisionWarning(Boolean(findConflictForUnit(propertyId, checkIn, checkOut)));
     } else {
       setCollisionWarning(false);
     }
-  }, [propertyId, checkIn, checkOut, booking]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propertyId, checkIn, checkOut, booking?.id, bookings]);
+
+  const shiftDateDays = (dateStrVal, deltaDays) => {
+    if (!dateStrVal) return "";
+    const [y, m, d] = dateStrVal.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    return dt.toISOString().split("T")[0];
+  };
+
+  const handleAdjustCheckout = (deltaDays) => {
+    if (!checkOut) return;
+    const nextOut = shiftDateDays(checkOut, deltaDays);
+    if (checkIn && nextOut <= checkIn) return;
+    setCheckOut(nextOut);
+    if (selectedProp && checkIn) {
+      const calc = calculateStayPrice(
+        selectedProp,
+        checkIn,
+        nextOut,
+        siteSettings?.depositPercentage || 50
+      );
+      setRecalcNotice(
+        `Estadía ajustada a ${calc.days} noches · Total sugerido: $${calc.total.toLocaleString("es-AR")} (tocá "Recalcular Montos" si querés aplicarlo)`
+      );
+    }
+  };
 
   if (!isOpen || !booking) return null;
 
@@ -686,15 +742,15 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-2xl w-full border border-[#D7E0EB] shadow-2xl my-8">
-        <div className="flex items-center justify-between pb-4 border-b border-[#EFEFEF] mb-5">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-white rounded-[1.75rem] sm:rounded-[2rem] max-w-2xl w-full border border-[#D7E0EB] shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden">
+        <div className="shrink-0 flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[#EFEFEF] bg-white">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#1E293B] text-white">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[#1E293B] text-white shrink-0">
               <Edit3 className="size-5" />
             </span>
             <div>
-              <h2 className="text-xl font-bold text-[#1E293B]">
+              <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
                 Editar Reserva
               </h2>
               <p className="text-xs text-[#5A697D]">
@@ -706,20 +762,21 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="size-8 rounded-full bg-[#EFEFEF] flex items-center justify-center text-[#5A697D] hover:text-[#1E293B] cursor-pointer"
+            className="size-8 rounded-full bg-[#EFEFEF] flex items-center justify-center text-[#5A697D] hover:text-[#1E293B] cursor-pointer shrink-0"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-4 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
                 htmlFor="edit-property"
                 className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1"
               >
-                Unidad *
+                Unidad (Dúplex / Depto) *
               </label>
               <select
                 id="edit-property"
@@ -728,11 +785,23 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
                 required
                 className="w-full rounded-xl bg-[#EFEFEF]/70 border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
               >
-                {propertiesList.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} (Hasta {p.capacity} pers.) — ${(p.price_per_night || p.pricePerNight).toLocaleString("es-AR")}/noche
-                  </option>
-                ))}
+                {propertiesList.map((p) => {
+                  const conflict =
+                    checkIn && checkOut && checkOut > checkIn
+                      ? findConflictForUnit(p.id, checkIn, checkOut)
+                      : null;
+                  const statusTxt =
+                    checkIn && checkOut && checkOut > checkIn
+                      ? conflict
+                        ? `OCUPADO (${conflict.guestName || conflict.guest_name || "Reserva"})`
+                        : "LIBRE ✓"
+                      : `Hasta ${p.capacity} pers.`;
+                  return (
+                    <option key={p.id} value={p.id}>
+                      {p.name} — {statusTxt} · ${(p.price_per_night || p.pricePerNight).toLocaleString("es-AR")}/noche
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -831,12 +900,32 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
             </div>
 
             <div>
-              <label
-                htmlFor="edit-checkout"
-                className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1"
-              >
-                Salida (Check-out 10:00 hs) *
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label
+                  htmlFor="edit-checkout"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#1E293B]"
+                >
+                  Salida (Check-out 10:00 hs) *
+                </label>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustCheckout(-1)}
+                    className="px-2 py-0.5 rounded-md bg-white border border-[#D7E0EB] hover:bg-[#EFEFEF] text-[11px] font-bold text-[#1E293B] cursor-pointer"
+                    title="Restar 1 día a la estadía"
+                  >
+                    -1 día
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustCheckout(1)}
+                    className="px-2 py-0.5 rounded-md bg-[#1E293B] hover:bg-[#0F172A] text-[11px] font-bold text-white cursor-pointer"
+                    title="Agregar 1 día más a la estadía"
+                  >
+                    +1 día
+                  </button>
+                </div>
+              </div>
               <input
                 id="edit-checkout"
                 type="date"
@@ -849,12 +938,34 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
             </div>
           </div>
 
-          {collisionWarning && (
-            <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs font-semibold text-amber-900 flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0 text-amber-700" />
-              <span>
-                Atención: Ya existe otra reserva activa para esas fechas en esta unidad. Podés guardar si se trata de un ajuste administrativo deliberado.
-              </span>
+          {collisionWarning && activeConflict && (
+            <div className="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs font-semibold text-amber-900 space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="size-4 shrink-0 text-amber-700 mt-0.5" />
+                <span>
+                  En <strong>{selectedProp?.name || propertyId}</strong> esas fechas se superponen con{" "}
+                  <strong>{activeConflict.guestName || activeConflict.guest_name || "otra reserva"}</strong>{" "}
+                  ({formatDateDDMMAAAA(activeConflict.checkIn || activeConflict.check_in)} al{" "}
+                  {formatDateDDMMAAAA(activeConflict.checkOut || activeConflict.check_out)}).
+                  Podés mover esta reserva a una unidad libre con un clic o guardar igual si es deliberado.
+                </span>
+              </div>
+              {freeAlternativeUnits.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[11px] font-bold text-amber-950">Mover a libre:</span>
+                  {freeAlternativeUnits.map((u) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => setPropertyId(u.id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer shadow-2xs transition-colors"
+                    >
+                      <Check className="size-3" />
+                      <span>{u.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -1217,7 +1328,9 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-[#EFEFEF]">
+          </div>
+
+          <div className="shrink-0 flex justify-end gap-3 px-5 sm:px-7 py-3.5 border-t border-[#EFEFEF] bg-white">
             <button
               type="button"
               onClick={onClose}
@@ -1228,7 +1341,7 @@ function EditBookingModal({ isOpen, onClose, onSave, booking, propertiesList, si
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] text-white text-xs font-semibold cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shadow-sm"
             >
               <Save className="size-4" />
               <span>{saving ? "Guardando..." : "Guardar Cambios"}</span>
@@ -3868,14 +3981,10 @@ export default function AdminPage() {
   };
 
   const handleUpdateBooking = async (bookingId, updatedData) => {
-    try {
-      const saved = await updateBooking(bookingId, updatedData);
-      setBookingsList((prev) =>
-        prev.map((b) => (b.id === bookingId ? { ...b, ...saved } : b))
-      );
-    } catch (err) {
-      console.error("Error al actualizar reserva:", err);
-    }
+    const saved = await updateBooking(bookingId, updatedData);
+    setBookingsList((prev) =>
+      prev.map((b) => (b.id === bookingId ? { ...b, ...saved } : b))
+    );
   };
 
   return (
@@ -3959,6 +4068,7 @@ export default function AdminPage() {
           booking={editingBooking}
           propertiesList={propertiesList}
           siteSettings={siteSettings}
+          bookings={bookingsList}
         />
       )}
     </div>
