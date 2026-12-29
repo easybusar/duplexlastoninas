@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local high-res YouTube video masters (kept locally outside git/public)
+/youtube-masters/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

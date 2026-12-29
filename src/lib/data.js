@@ -73,6 +73,8 @@ export const properties = [
       "/fotos/lt2027/duplex-1/duplex-1-06.jpg",
     ],
     amenities: ["WiFi", "Cocina Equipada", "Microondas", "Heladera con Freezer", "Smart TV", "Parrilla Individual", "Espacio al frente"],
+    videoUrl: "/videos/duplex-1.mp4",
+    videoPoster: "/videos/posters/duplex-1.jpg",
     description: "Luminoso dúplex de dos plantas completamente equipado en Calle 12 Nº 495. Zona de parrilla individual, espacio para estacionar en la puerta al frente y a solo 400 metros de las playas amplias con escolleras.",
   },
   {
@@ -112,6 +114,8 @@ export const properties = [
       "/fotos/lt2027/duplex-2/duplex-2-06.jpg",
     ],
     amenities: ["WiFi", "Cocina Equipada", "Microondas", "Heladera con Freezer", "Smart TV", "Parrilla Individual", "Espacio al frente"],
+    videoUrl: "/videos/duplex-2.mp4",
+    videoPoster: "/videos/posters/duplex-2.jpg",
     description: "Dúplex ideal para familias a 400m de la playa. Ambientes amplios, cocina completa, patio propio con parrilla y espacio para estacionar en la puerta al frente.",
   },
   {
@@ -149,6 +153,8 @@ export const properties = [
       "/fotos/lt2027/duplex-3/duplex-3-10.jpg",
     ],
     amenities: ["WiFi", "Cocina Equipada", "Microondas", "Heladera con Freezer", "Smart TV", "Parrilla Individual", "Espacio al frente"],
+    videoUrl: "/videos/duplex-3.mp4",
+    videoPoster: "/videos/posters/duplex-3.jpg",
     description: "Cómodo dúplex de dos plantas con dos dormitorios, baño completo, cocina equipada, living-comedor integrado, parrilla individual y espacio para estacionar al frente.",
   },
   {
@@ -185,6 +191,8 @@ export const properties = [
       "/fotos/lt2027/duplex-4/duplex-4-05.jpg",
     ],
     amenities: ["WiFi", "Cocina Equipada", "Microondas", "Heladera con Freezer", "Smart TV", "Parrilla Individual", "Espacio al frente"],
+    videoUrl: "/videos/duplex-4.mp4",
+    videoPoster: "/videos/posters/duplex-4.jpg",
     description: "Espacioso dúplex con amplias habitaciones, living luminoso, zona de parrilla privada y espacio para estacionar en la puerta al frente. Ideal para descansar cerca del mar.",
   },
   {
@@ -219,6 +227,8 @@ export const properties = [
       "/fotos/DEPARTAMENTO/LT DEPTO 12.jpg",
     ],
     amenities: ["WiFi", "Cocina Equipada", "Microondas", "Heladera con Freezer", "Smart TV"],
+    videoUrl: "/videos/DEPARTAMENTO.mp4",
+    videoPoster: "/fotos/FRENTE/DEPARTAMENTO.jpg",
     description: "Departamento ubicado en primer piso con acceso por escalera en Calle 12 Nº 495. Cómodo y totalmente equipado para hasta 5 personas.",
     notes: "Acceso por escalera · Primer piso",
   },

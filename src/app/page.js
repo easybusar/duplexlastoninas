@@ -767,21 +767,57 @@ function RivrFeaturesBentoSection() {
   );
 }
 
-// ─── Videos de Recorrido de Alojamientos ────────────────────────────────────
-const UNIT_VIDEOS = [
-  {
-    id: "video-duplex",
+// ─── Videos de Recorrido de Alojamientos (Mapa por Unidad + Destacados) ─────
+const UNIT_VIDEO_MAP = {
+  "duplex-1": {
+    id: "video-duplex-1",
     unitType: "duplex",
-    title: "Video Recorrido · Dúplex",
+    title: "Video Recorrido · Dúplex 1",
     badge: "Hasta 6 pers.",
-    subtitle: "Recorrido real por dentro de los dúplex de 2 plantas con cocina equipada y parrilla propia.",
-    videoUrl: "/videos/DUPLEX.mp4",
-    poster: "/fotos/lt2027/frente/frente-06.jpg",
+    subtitle: "Tour real por Dúplex 1: living comedor, cocina equipada, patio con parrilla, dormitorios y balcón.",
+    videoUrl: "/videos/duplex-1.mp4",
+    poster: "/videos/posters/duplex-1.jpg",
     reserveHref: "/reservar?property=duplex-1",
     whatsappText:
-      "Hola! Acabo de ver el video recorrido de los Dúplex (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
+      "Hola! Acabo de ver el video recorrido del Dúplex 1 (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
   },
-  {
+  "duplex-2": {
+    id: "video-duplex-2",
+    unitType: "duplex",
+    title: "Video Recorrido · Dúplex 2",
+    badge: "Hasta 6 pers.",
+    subtitle: "Tour real por Dúplex 2: 2 plantas luminosas, cocina completa, parrilla propia y balcón al frente.",
+    videoUrl: "/videos/duplex-2.mp4",
+    poster: "/videos/posters/duplex-2.jpg",
+    reserveHref: "/reservar?property=duplex-2",
+    whatsappText:
+      "Hola! Acabo de ver el video recorrido del Dúplex 2 (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
+  },
+  "duplex-3": {
+    id: "video-duplex-3",
+    unitType: "duplex",
+    title: "Video Recorrido · Dúplex 3",
+    badge: "Hasta 6 pers.",
+    subtitle: "Tour real por Dúplex 3: ambientes amplios, patio privado con parrilla y 2 dormitorios en planta alta.",
+    videoUrl: "/videos/duplex-3.mp4",
+    poster: "/videos/posters/duplex-3.jpg",
+    reserveHref: "/reservar?property=duplex-3",
+    whatsappText:
+      "Hola! Acabo de ver el video recorrido del Dúplex 3 (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
+  },
+  "duplex-4": {
+    id: "video-duplex-4",
+    unitType: "duplex",
+    title: "Video Recorrido · Dúplex 4",
+    badge: "Hasta 6 pers.",
+    subtitle: "Tour real por Dúplex 4: living comedor, cocina equipada, parrilla individual y dormitorios luminosos.",
+    videoUrl: "/videos/duplex-4.mp4",
+    poster: "/videos/posters/duplex-4.jpg",
+    reserveHref: "/reservar?property=duplex-4",
+    whatsappText:
+      "Hola! Acabo de ver el video recorrido del Dúplex 4 (hasta 6 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
+  },
+  "depto-1": {
     id: "video-departamento",
     unitType: "departamento",
     title: "Video Recorrido · Departamento",
@@ -793,6 +829,24 @@ const UNIT_VIDEOS = [
     whatsappText:
       "Hola! Acabo de ver el video recorrido del Departamento (hasta 5 personas) en la web de Dúplex Las Toninas y quiero consultar disponibilidad y tarifas.",
   },
+};
+
+const ALL_UNIT_VIDEOS = [
+  UNIT_VIDEO_MAP["duplex-1"],
+  UNIT_VIDEO_MAP["duplex-2"],
+  UNIT_VIDEO_MAP["duplex-3"],
+  UNIT_VIDEO_MAP["duplex-4"],
+  UNIT_VIDEO_MAP["depto-1"],
+];
+
+const UNIT_VIDEOS = [
+  {
+    ...UNIT_VIDEO_MAP["duplex-1"],
+    id: "video-duplex",
+    title: "Video Recorrido · Dúplex",
+    subtitle: "Recorrido real por dentro de los dúplex de 2 plantas con cocina equipada y parrilla propia.",
+  },
+  UNIT_VIDEO_MAP["depto-1"],
 ];
 
 // ─── 4. CATÁLOGO DE ALOJAMIENTO (4 Dúplex, 1 Departamento y 2 Tarjetas de Video) ──
@@ -873,6 +927,7 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
             const currentPrice = Number(prop.price_per_night || prop.pricePerNight || 80000);
             const hasSeasons = (prop.seasonalRates || prop.seasonal_rates || []).length > 0;
             const cleanAmenities = sanitizeAmenities(prop.amenities || [], prop.type || "duplex");
+            const unitVideo = UNIT_VIDEO_MAP[prop.id] || null;
             const unitWaUrl = buildWhatsAppUrl(
               whatsappNumber,
               `Hola! Estoy viendo la web de Dúplex Las Toninas y quiero consultar disponibilidad y precio por el ${prop.name} (hasta ${prop.capacity} personas).`
@@ -904,9 +959,25 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
                         <span>Temporadas</span>
                       </div>
                     )}
-                    <div className="absolute bottom-3 left-3 rounded-full bg-[#1E293B]/80 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white">
-                      Ver {prop.images.length} fotos reales
+                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+                      <span className="rounded-full bg-[#1E293B]/80 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white">
+                        Ver {prop.images.length} fotos{unitVideo ? " + video" : ""}
+                      </span>
                     </div>
+                    {unitVideo && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenVideo(unitVideo);
+                        }}
+                        aria-label={`Ver video recorrido de ${prop.name}`}
+                        className="absolute bottom-3 right-3 rounded-full bg-white/95 hover:bg-white backdrop-blur-md px-3 py-1 text-[11px] font-extrabold text-[#1E293B] shadow-xs flex items-center gap-1.5 transition-transform hover:scale-105 cursor-pointer"
+                      >
+                        <Play className="size-3 fill-[#D98A3C] text-[#D98A3C]" />
+                        <span>Video</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Info */}
@@ -1074,8 +1145,8 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
   );
 }
 
-// ─── 5. GALERÍA DESTACADA EN PORTADA ────────────────────────────────────────
-function RivrGallerySection() {
+// ─── 5. GALERÍA DESTACADA EN PORTADA (VIDEOS RECORRIDO + FOTOS REALES) ─────
+function RivrGallerySection({ onOpenVideo }) {
   const { gallerySection } = siteContent;
   if (!gallerySection?.images?.length) return null;
 
@@ -1093,6 +1164,54 @@ function RivrGallerySection() {
           <h2 className="text-[clamp(1.85rem,1.2rem+2.4vw,3.25rem)] leading-[1.08] font-extrabold tracking-tight text-[#1E293B]">
             {gallerySection.title}
           </h2>
+        </div>
+      </div>
+
+      {/* Videos Recorrido Real de Todas las Unidades (Dúplex 1 al 4 + Depto) */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-3 mb-3.5">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white border border-[#D7E0EB] px-3.5 py-1.5 text-xs font-extrabold text-[#1E293B] shadow-2xs">
+            <Play className="size-3.5 fill-[#D98A3C] text-[#D98A3C]" />
+            <span>Recorridos en Video Real · Temporada 2027</span>
+          </span>
+          <span className="hidden sm:inline text-xs font-semibold text-[#5A697D]">
+            Tocá cualquier unidad para ver el tour completo con sonido
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          {ALL_UNIT_VIDEOS.map((vid) => (
+            <button
+              key={vid.id}
+              type="button"
+              onClick={() => onOpenVideo(vid)}
+              className="group relative aspect-video sm:aspect-[16/10] rounded-[1.35rem] overflow-hidden bg-[#0F172A] border border-[#D7E0EB]/80 shadow-xs text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1E293B]"
+            >
+              <img
+                src={vid.poster}
+                alt={vid.title}
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-95"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/20 to-transparent" />
+              <div className="absolute top-2.5 right-2.5 rounded-full bg-white/95 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-[#1E293B] shadow-xs">
+                {vid.badge}
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="flex size-11 items-center justify-center rounded-full bg-white/92 text-[#1E293B] shadow-lg transition-transform duration-300 group-hover:scale-110">
+                  <Play className="size-5 fill-[#1E293B] ms-0.5" />
+                </span>
+              </div>
+              <div className="absolute bottom-2.5 left-3 right-3">
+                <p className="text-xs sm:text-sm font-extrabold text-white leading-tight drop-shadow-xs">
+                  {vid.title.replace("Video Recorrido · ", "")}
+                </p>
+                <p className="text-[11px] font-semibold text-white/80">
+                  Ver recorrido real
+                </p>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -1500,78 +1619,149 @@ function RivrFooter({ whatsappNumber, visitCount }) {
   );
 }
 
-// ─── Lightbox Modal for Property Photos ─────────────────────────────────────
+// ─── Lightbox Modal for Property Photos & Video ─────────────────────────────
 function PhotoGalleryModal({ property, onClose, whatsappNumber }) {
   const [index, setIndex] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   if (!property) return null;
 
   const images = property.images || [];
-  const prev = () => setIndex((i) => (i === 0 ? images.length - 1 : i - 1));
-  const next = () => setIndex((i) => (i === images.length - 1 ? 0 : i + 1));
+  const unitVideo = UNIT_VIDEO_MAP[property.id] || null;
+  const prev = () => {
+    setShowVideo(false);
+    setIndex((i) => (i === 0 ? images.length - 1 : i - 1));
+  };
+  const next = () => {
+    setShowVideo(false);
+    setIndex((i) => (i === images.length - 1 ? 0 : i + 1));
+  };
 
   const modalWaUrl = buildWhatsAppUrl(
     whatsappNumber,
-    `Hola! Estuve viendo las fotos del ${property.name} en la web de Dúplex Las Toninas y quiero consultar disponibilidad y precio.`
+    `Hola! Estuve viendo las fotos y el video del ${property.name} en la web de Dúplex Las Toninas y quiero consultar disponibilidad y precio.`
   );
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-md flex items-center justify-center p-4">
       <div className="relative bg-white rounded-[2rem] max-w-3xl w-full overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100">
           <div>
             <h3 className="text-base font-extrabold text-[#1E293B]">{property.name}</h3>
             <p className="text-xs text-[#5A697D]">
-              Foto {index + 1} de {images.length} · {siteContent.brand.address}, {siteContent.brand.city}
+              {showVideo
+                ? `Video Recorrido Real · ${siteContent.brand.address}`
+                : `Foto ${index + 1} de ${images.length} · ${siteContent.brand.address}, ${siteContent.brand.city}`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar galería"
-            className="p-2 rounded-full hover:bg-slate-100 text-[#5A697D] cursor-pointer"
-          >
-            <X className="size-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {unitVideo && (
+              <div className="inline-flex rounded-full bg-[#EFEFEF] p-1 border border-[#D7E0EB]">
+                <button
+                  type="button"
+                  onClick={() => setShowVideo(false)}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    !showVideo ? "bg-[#1E293B] text-white shadow-2xs" : "text-[#5A697D] hover:text-[#1E293B]"
+                  }`}
+                >
+                  Fotos ({images.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowVideo(true)}
+                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    showVideo ? "bg-[#1E293B] text-white shadow-2xs" : "text-[#5A697D] hover:text-[#1E293B]"
+                  }`}
+                >
+                  <Play className="size-3 fill-current" />
+                  <span>Video</span>
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar galería"
+              className="p-2 rounded-full hover:bg-slate-100 text-[#5A697D] cursor-pointer"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
         </div>
 
         <div className="relative h-[340px] sm:h-[440px] bg-slate-950 flex items-center justify-center">
-          <img
-            src={images[index]}
-            alt={`${property.name} foto ${index + 1}`}
-            fetchPriority="low"
-            className="w-full h-full object-contain"
-          />
-          {images.length > 1 && (
+          {showVideo && unitVideo ? (
+            <video
+              key={unitVideo.videoUrl}
+              src={unitVideo.videoUrl}
+              poster={unitVideo.poster}
+              controls
+              autoPlay
+              playsInline
+              className="w-full h-full object-contain"
+            />
+          ) : (
             <>
-              <button
-                type="button"
-                onClick={prev}
-                aria-label="Foto anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-white/90 text-[#1E293B] flex items-center justify-center shadow-md hover:bg-white cursor-pointer"
-              >
-                <ChevronLeft className="size-5" />
-              </button>
-              <button
-                type="button"
-                onClick={next}
-                aria-label="Foto siguiente"
-                className="absolute right-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-white/90 text-[#1E293B] flex items-center justify-center shadow-md hover:bg-white cursor-pointer"
-              >
-                <ChevronRight className="size-5" />
-              </button>
+              <img
+                src={images[index]}
+                alt={`${property.name} foto ${index + 1}`}
+                fetchPriority="low"
+                className="w-full h-full object-contain"
+              />
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={prev}
+                    aria-label="Foto anterior"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-white/90 text-[#1E293B] flex items-center justify-center shadow-md hover:bg-white cursor-pointer"
+                  >
+                    <ChevronLeft className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={next}
+                    aria-label="Foto siguiente"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-white/90 text-[#1E293B] flex items-center justify-center shadow-md hover:bg-white cursor-pointer"
+                  >
+                    <ChevronRight className="size-5" />
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>
 
         <div className="p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#EFEFEF]">
           <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1">
+            {unitVideo && (
+              <button
+                type="button"
+                onClick={() => setShowVideo(true)}
+                className={`relative h-12 w-20 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all bg-[#0F172A] ${
+                  showVideo ? "border-[#D98A3C] scale-105" : "border-transparent opacity-80 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={unitVideo.poster}
+                  alt="Video recorrido"
+                  loading="lazy"
+                  className="w-full h-full object-cover opacity-70"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-[#0F172A]/35">
+                  <Play className="size-4 fill-white text-white" />
+                </span>
+              </button>
+            )}
             {images.map((img, i) => (
               <button
                 key={img}
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => {
+                  setShowVideo(false);
+                  setIndex(i);
+                }}
                 className={`h-12 w-16 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                  i === index ? "border-[#1E293B] scale-105" : "border-transparent opacity-60"
+                  !showVideo && i === index ? "border-[#1E293B] scale-105" : "border-transparent opacity-60"
                 }`}
               >
                 <img
@@ -1813,7 +2003,7 @@ export default function HomePage() {
         onOpenVideo={(vid) => setActiveVideoModal(vid)}
         whatsappNumber={activePhone}
       />
-      <RivrGallerySection />
+      <RivrGallerySection onOpenVideo={(vid) => setActiveVideoModal(vid)} />
       <RivrLocationSection />
       <RivrFaqSection whatsappNumber={activePhone} />
       <RivrCtaBannerSection whatsappNumber={activePhone} />
