@@ -32,7 +32,16 @@ import {
   ShieldCheck,
   Home,
   MapPinned,
+  Play,
 } from "lucide-react";
+
+const RESERVAR_UNIT_VIDEOS = {
+  "duplex-1": { videoUrl: "/videos/duplex-1.mp4", poster: "/videos/posters/duplex-1.jpg" },
+  "duplex-2": { videoUrl: "/videos/duplex-2.mp4", poster: "/videos/posters/duplex-2.jpg" },
+  "duplex-3": { videoUrl: "/videos/duplex-3.mp4", poster: "/videos/posters/duplex-3.jpg" },
+  "duplex-4": { videoUrl: "/videos/duplex-4.mp4", poster: "/videos/posters/duplex-4.jpg" },
+  "depto-1": { videoUrl: "/videos/DEPARTAMENTO.mp4", poster: "/fotos/FRENTE/DEPARTAMENTO.jpg" },
+};
 
 function ReservarContent() {
   const searchParams = useSearchParams();
@@ -854,9 +863,16 @@ function ReservarContent() {
               </div>
             </div>
 
-            {/* Right Column: Sticky Reservation Summary */}
-            {pricing && selectedPropertyData && (
-              <div className="lg:col-span-4 rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-7 border border-[#D7E0EB] lg:sticky lg:top-6">
+            {/* Right Column: Sticky Reservation Summary + Selected Unit Video */}
+            {pricing && selectedPropertyData && (() => {
+              const unitVideo = RESERVAR_UNIT_VIDEOS[selectedPropertyData.id] || (
+                selectedPropertyData.videoUrl
+                  ? { videoUrl: selectedPropertyData.videoUrl, poster: selectedPropertyData.videoPoster || selectedPropertyData.images?.[0] }
+                  : null
+              );
+              return (
+              <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+              <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-7 border border-[#D7E0EB]">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#5A697D]">
                   Resumen de Estadía
                 </span>
@@ -953,7 +969,37 @@ function ReservarContent() {
                   </span>
                 </div>
               </div>
-            )}
+
+              {unitVideo && (
+                <div className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-5 sm:p-6 border border-[#D7E0EB]">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#5A697D]">
+                      <Play className="size-3.5 fill-[#D98A3C] text-[#D98A3C]" />
+                      <span>Recorrido en Video</span>
+                    </span>
+                    <span className="rounded-full bg-[#E7EEF5] px-2.5 py-0.5 text-[11px] font-bold text-[#1E293B]">
+                      {selectedPropertyData.name}
+                    </span>
+                  </div>
+                  <div className="relative w-full overflow-hidden rounded-2xl bg-[#0F172A] border border-[#D7E0EB]/80">
+                    <video
+                      key={unitVideo.videoUrl}
+                      src={unitVideo.videoUrl}
+                      poster={unitVideo.poster}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="block w-full aspect-video object-cover"
+                    />
+                  </div>
+                  <p className="mt-3 text-xs font-medium text-[#5A697D] leading-relaxed">
+                    Mirá por dentro el <strong className="text-[#1E293B]">{selectedPropertyData.name}</strong> antes de confirmar tu reserva.
+                  </p>
+                </div>
+              )}
+              </div>
+              );
+            })()}
           </form>
         )}
 

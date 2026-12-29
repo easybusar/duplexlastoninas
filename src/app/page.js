@@ -831,14 +831,6 @@ const UNIT_VIDEO_MAP = {
   },
 };
 
-const ALL_UNIT_VIDEOS = [
-  UNIT_VIDEO_MAP["duplex-1"],
-  UNIT_VIDEO_MAP["duplex-2"],
-  UNIT_VIDEO_MAP["duplex-3"],
-  UNIT_VIDEO_MAP["duplex-4"],
-  UNIT_VIDEO_MAP["depto-1"],
-];
-
 const UNIT_VIDEOS = [
   {
     ...UNIT_VIDEO_MAP["duplex-1"],
@@ -1145,8 +1137,8 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
   );
 }
 
-// ─── 5. GALERÍA DESTACADA EN PORTADA (VIDEOS RECORRIDO + FOTOS REALES) ─────
-function RivrGallerySection({ onOpenVideo }) {
+// ─── 5. GALERÍA DESTACADA EN PORTADA ────────────────────────────────────────
+function RivrGallerySection() {
   const { gallerySection } = siteContent;
   if (!gallerySection?.images?.length) return null;
 
@@ -1164,54 +1156,6 @@ function RivrGallerySection({ onOpenVideo }) {
           <h2 className="text-[clamp(1.85rem,1.2rem+2.4vw,3.25rem)] leading-[1.08] font-extrabold tracking-tight text-[#1E293B]">
             {gallerySection.title}
           </h2>
-        </div>
-      </div>
-
-      {/* Videos Recorrido Real de Todas las Unidades (Dúplex 1 al 4 + Depto) */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between gap-3 mb-3.5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white border border-[#D7E0EB] px-3.5 py-1.5 text-xs font-extrabold text-[#1E293B] shadow-2xs">
-            <Play className="size-3.5 fill-[#D98A3C] text-[#D98A3C]" />
-            <span>Recorridos en Video Real · Temporada 2027</span>
-          </span>
-          <span className="hidden sm:inline text-xs font-semibold text-[#5A697D]">
-            Tocá cualquier unidad para ver el tour completo con sonido
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          {ALL_UNIT_VIDEOS.map((vid) => (
-            <button
-              key={vid.id}
-              type="button"
-              onClick={() => onOpenVideo(vid)}
-              className="group relative aspect-video sm:aspect-[16/10] rounded-[1.35rem] overflow-hidden bg-[#0F172A] border border-[#D7E0EB]/80 shadow-xs text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1E293B]"
-            >
-              <img
-                src={vid.poster}
-                alt={vid.title}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-95"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/20 to-transparent" />
-              <div className="absolute top-2.5 right-2.5 rounded-full bg-white/95 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-[#1E293B] shadow-xs">
-                {vid.badge}
-              </div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="flex size-11 items-center justify-center rounded-full bg-white/92 text-[#1E293B] shadow-lg transition-transform duration-300 group-hover:scale-110">
-                  <Play className="size-5 fill-[#1E293B] ms-0.5" />
-                </span>
-              </div>
-              <div className="absolute bottom-2.5 left-3 right-3">
-                <p className="text-xs sm:text-sm font-extrabold text-white leading-tight drop-shadow-xs">
-                  {vid.title.replace("Video Recorrido · ", "")}
-                </p>
-                <p className="text-[11px] font-semibold text-white/80">
-                  Ver recorrido real
-                </p>
-              </div>
-            </button>
-          ))}
         </div>
       </div>
 
@@ -2003,7 +1947,7 @@ export default function HomePage() {
         onOpenVideo={(vid) => setActiveVideoModal(vid)}
         whatsappNumber={activePhone}
       />
-      <RivrGallerySection onOpenVideo={(vid) => setActiveVideoModal(vid)} />
+      <RivrGallerySection />
       <RivrLocationSection />
       <RivrFaqSection whatsappNumber={activePhone} />
       <RivrCtaBannerSection whatsappNumber={activePhone} />
