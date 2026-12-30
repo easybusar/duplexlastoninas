@@ -1,6 +1,7 @@
-# Episodio 02 — Parrilla Individual, Dúplex 2027 a 400m y Reserva Directa (Pendiente de Aprobación)
+# Episodio 02 — Parrilla Individual, Dúplex 2027 a 400m y Reserva Directa (Publicado)
 
-* **Estado:** ⏳ Pendiente de Aprobación Previa (Única pieza activa en cola — Freno Anti-Acumulación)
+* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplexlastoninas_/reel/DhjGWVQg29P/`)
+* **Ubicación etiquetada:** `Las Toninas, Costa Atlántica Argentina`
 * **Día de Actualización:** Martes 29/12/2026
 * **Material Base (100% Real · Fotos HD 2027 + Toma Aérea, $0 API):**
   * Escena 1 (`2.8 s`): [duplex-4-04.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-4/duplex-4-04.jpg) — Patio privado verde con parrilla individual de ladrillo
@@ -62,3 +63,7 @@ En **Calle 12 Nº 495** disfrutás de un barrio residencial tranquilo y familiar
 
   #LasToninas #AlquilerLasToninas #DuplexLasToninas #PartidoDeLaCosta #Shorts
   ```
+
+---
+✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/reel/DhjGWVQg29P/
+✅ **Publicado en YouTube Shorts:** https://youtube.com/shorts/1k4qRUFHt84

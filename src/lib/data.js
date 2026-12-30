@@ -555,7 +555,43 @@ export const defaultSiteSettings = {
   adminEmail: "admin@duplexlastoninas.com.ar",
   adminPassword: "admin123",
   caretakerPassword: "toninas2025",
+  availabilityNoticeEnabled: true,
+  availabilityNoticeDate: "2027-01-12",
+  availabilityNoticeText: "Todas las unidades completas",
+  availabilityNoticeTone: "amber",
 };
+
+const MONTHS_ES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+export function formatAvailabilityNoticeDates(isoDate) {
+  if (!isoDate || typeof isoDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    return null;
+  }
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    iso: isoDate,
+    long: `${d} de ${MONTHS_ES[m - 1] || ""}`,
+    short: `${pad(d)}/${pad(m)}`,
+    dmy: `${pad(d)}-${pad(m)}-${y}`,
+  };
+}
+
+export function buildAvailabilityNoticeWhatsAppMessage(siteSettings) {
+  if (siteSettings?.availabilityNoticeEnabled && siteSettings?.availabilityNoticeDate) {
+    const f = formatAvailabilityNoticeDates(siteSettings.availabilityNoticeDate);
+    if (f) {
+      return `¡Hola! Vi en la web que están completos hasta el ${f.short}. Quería consultar disponibilidad a partir del ${f.long}.`;
+    }
+  }
+  return (
+    siteSettings?.whatsappDefaultMessage ||
+    defaultSiteSettings.whatsappDefaultMessage
+  );
+}
 
 export function normalizeWhatsAppNumber(rawPhone) {
   if (!rawPhone) return defaultSiteSettings.whatsappNumber;

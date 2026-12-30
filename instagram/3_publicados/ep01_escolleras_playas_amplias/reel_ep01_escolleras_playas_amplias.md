@@ -53,3 +53,4 @@ En **Calle 12 Nº 495** estamos ubicados a solo **400 metros reales del mar** (4
 
 ---
 ✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/reel/Dg5j1RcAX4-/
+✅ **Publicado en YouTube Shorts:** https://youtube.com/shorts/Aj-IdCJeynI

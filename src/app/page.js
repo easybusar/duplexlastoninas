@@ -11,6 +11,8 @@ import {
   formatPhoneForDisplay,
   trackAdsConversion,
   sanitizeAmenities,
+  formatAvailabilityNoticeDates,
+  buildAvailabilityNoticeWhatsAppMessage,
 } from "@/lib/data";
 import { getProperties, getSiteSettings, registerSiteVisit } from "@/lib/supabase";
 import { siteContent } from "@/lib/content";
@@ -92,7 +94,7 @@ function RivrRingLogo({ className = "size-6" }) {
 }
 
 // ─── 1. HERO SECTION RIVR (Framed Canvas + Video + Cutout Corner Dock) ──────
-function RivrHeroSection({ heroRef, whatsappNumber }) {
+function RivrHeroSection({ heroRef, whatsappNumber, availabilityNotice, noticeDates, waFilteredMessage }) {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [checkIn, setCheckIn] = useState("");
@@ -100,6 +102,7 @@ function RivrHeroSection({ heroRef, whatsappNumber }) {
   const [guests, setGuests] = useState(4);
 
   const today = new Date().toISOString().split("T")[0];
+  const minCheckInDate = availabilityNotice && noticeDates?.iso && noticeDates.iso > today ? noticeDates.iso : today;
   const { brand, navigation, hero } = siteContent;
 
   const handleBookingSubmit = (e) => {
@@ -275,7 +278,8 @@ function RivrHeroSection({ heroRef, whatsappNumber }) {
             <a
               href={buildWhatsAppUrl(
                 whatsappNumber,
-                "Hola! Vengo desde la portada de la web de Dúplex Las Toninas y quiero consultar disponibilidad."
+                waFilteredMessage ||
+                  "Hola! Vengo desde la portada de la web de Dúplex Las Toninas y quiero consultar disponibilidad."
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -291,8 +295,37 @@ function RivrHeroSection({ heroRef, whatsappNumber }) {
           </div>
         )}
 
-        {/* Center Hero Headline & Persuasive SEO Description (No top pill) */}
+        {/* Center Hero Headline & Persuasive SEO Description */}
         <div className="relative z-10 my-auto flex flex-col items-center justify-center px-5 py-10 text-center max-w-5xl mx-auto">
+          {availabilityNotice && noticeDates && (
+            <Link
+              href={`/reservar?checkIn=${noticeDates.iso}`}
+              className="mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold border backdrop-blur-md transition-transform hover:scale-[1.02] shadow-sm"
+              style={
+                availabilityNotice.tone === "amber"
+                  ? {
+                      backgroundColor: "rgba(245, 158, 11, 0.22)",
+                      borderColor: "rgba(252, 211, 77, 0.6)",
+                      color: "#FEF3C7",
+                    }
+                  : {
+                      backgroundColor: "rgba(15, 23, 42, 0.65)",
+                      borderColor: "rgba(147, 197, 253, 0.45)",
+                      color: "#FFFFFF",
+                    }
+              }
+            >
+              <span
+                className="size-2 rounded-full shrink-0"
+                style={{
+                  backgroundColor: availabilityNotice.tone === "amber" ? "#FBBF24" : "#93C5FD",
+                }}
+              />
+              <span>
+                Sin lugares hasta el {noticeDates.short} · ¡Reservá desde el {noticeDates.long}!
+              </span>
+            </Link>
+          )}
           <h1
             data-slot="hero-title"
             className="hero-anim-title mb-5 text-[clamp(2.35rem,1.35rem+4.5vw,5.25rem)] leading-[1.03] font-extrabold tracking-[-0.035em] text-white text-balance drop-shadow-[0_4px_24px_rgba(15,23,42,0.5)]"
@@ -375,7 +408,7 @@ function RivrHeroSection({ heroRef, whatsappNumber }) {
                     id="hero-checkin"
                     name="checkIn"
                     type="date"
-                    min={today}
+                    min={minCheckInDate}
                     value={checkIn}
                     onChange={(e) => {
                       setCheckIn(e.target.value);
@@ -401,7 +434,7 @@ function RivrHeroSection({ heroRef, whatsappNumber }) {
                     id="hero-checkout"
                     name="checkOut"
                     type="date"
-                    min={checkIn || today}
+                    min={checkIn || minCheckInDate}
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
                     required
@@ -1928,9 +1961,17 @@ export default function HomePage() {
 
   const activePhone =
     siteSettings?.whatsappNumber || siteContent.brand.whatsappNumber;
-  const activeMessage =
-    siteSettings?.whatsappDefaultMessage ||
-    siteContent.brand.whatsappDefaultMessage;
+  const activeMessage = buildAvailabilityNoticeWhatsAppMessage(siteSettings);
+  const noticeDates = siteSettings?.availabilityNoticeEnabled
+    ? formatAvailabilityNoticeDates(siteSettings?.availabilityNoticeDate)
+    : null;
+  const availabilityNotice =
+    siteSettings?.availabilityNoticeEnabled && noticeDates
+      ? {
+          text: siteSettings?.availabilityNoticeText?.trim() || "Todas las unidades completas",
+          tone: siteSettings?.availabilityNoticeTone === "navy" ? "navy" : "amber",
+        }
+      : null;
 
   return (
     <div
@@ -1938,8 +1979,46 @@ export default function HomePage() {
         showFloatingWa ? "scrolled" : ""
       } relative min-h-svh bg-[#EFEFEF] text-[#1E293B] antialiased`}
     >
+      {availabilityNotice && noticeDates && (
+        <div
+          className="px-4 py-2.5 text-center text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
+          style={{
+            backgroundColor: availabilityNotice.tone === "amber" ? "#0F172A" : "#1E293B",
+            color: "#FFFFFF",
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="size-2 rounded-full shrink-0"
+              style={{
+                backgroundColor: availabilityNotice.tone === "amber" ? "#F59E0B" : "#93C5FD",
+              }}
+            />
+            <span>
+              {availabilityNotice.text} hasta el {noticeDates.long} · Próxima disponibilidad: {noticeDates.short}
+            </span>
+          </span>
+          <Link
+            href={`/reservar?checkIn=${noticeDates.iso}`}
+            onClick={() => trackAdsConversion("click_reservar_notice_banner")}
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-transform hover:scale-[1.03]"
+            style={{
+              backgroundColor: availabilityNotice.tone === "amber" ? "#D98A3C" : "#FFFFFF",
+              color: "#0F172A",
+            }}
+          >
+            <span>Reservar desde el {noticeDates.short} →</span>
+          </Link>
+        </div>
+      )}
       <div className="scroll-sentinel" aria-hidden="true" />
-      <RivrHeroSection heroRef={heroRef} whatsappNumber={activePhone} />
+      <RivrHeroSection
+        heroRef={heroRef}
+        whatsappNumber={activePhone}
+        availabilityNotice={availabilityNotice}
+        noticeDates={noticeDates}
+        waFilteredMessage={activeMessage}
+      />
       <RivrMetricsSection />
       <RivrFeaturesBentoSection />
       <RivrUnitsCatalogSection

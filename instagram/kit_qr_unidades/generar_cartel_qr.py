@@ -15,7 +15,7 @@ FONTS = "/Users/orl/IA/Antigravity/toninas-app/instagram/fonts"
 LOGO = "/Users/orl/IA/Antigravity/toninas-app/public/logo.png"
 BG = "/Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-TARGET_URL = "https://www.instagram.com/duplexlastoninas_/"
+TARGET_URL = "https://www.instagram.com/duplextoninas/"
 
 
 # ─── Generador QR Nativo de macOS CoreImage (CIQRCodeGenerator — 100% Verificado) ───
@@ -151,7 +151,7 @@ html, body {{ width: 1240px; height: 1754px; overflow: hidden; font-family: 'PJS
       <div class="qr-eyebrow">Comunidad & Beneficio Familia Amiga</div>
       <div class="qr-h">¿Disfrutando de la playa o del asado?</div>
       <div class="qr-p">Escaneá el QR con tu cámara, seguinos y etiquetanos en tus historias para repostearlos y acceder a prioridad en tu próxima estadía.</div>
-      <div class="qr-handle">@duplexlastoninas_</div>
+      <div class="qr-handle">@duplextoninas</div>
     </div>
   </div>
 
@@ -190,6 +190,7 @@ subprocess.run([
 
 im = Image.open(png_path).convert("RGB")
 im.save(pdf_path, "PDF", resolution=210.0)
-im.save(art_png, "PNG")
+if os.path.isdir(ART_DIR):
+    im.save(art_png, "PNG")
 os.remove(html_path)
 print("OK Cartel QR PNG + PDF:", png_path, pdf_path)

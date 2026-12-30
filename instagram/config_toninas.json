@@ -2,8 +2,8 @@
   "modo": "opcion_b_100_gratis_cinema_split_poster",
   "descripcion": "Pipeline audiovisual orgánico de Dúplex Las Toninas ($0 API): videos reales + clips Veo de Google Flow (flow.google.com) + postproducción local en Mac con Headless Chrome, ffmpeg 9.0, Plus Jakarta Sans y Estilo Cinema Split Poster en paleta oficial Costa Lujo.",
   "canales": {
-    "instagram": "@duplexlastoninas_",
-    "instagram_url": "https://www.instagram.com/duplexlastoninas_/",
+    "instagram": "@duplextoninas",
+    "instagram_url": "https://www.instagram.com/duplextoninas/",
     "youtube": "@duplexlastoninas",
     "youtube_nombre_seo": "Dúplex Las Toninas | Alquiler Dueño Directo",
     "web": "duplexlastoninas.com.ar",
@@ -92,6 +92,7 @@
     "publicados": "/Users/orl/IA/Antigravity/toninas-app/instagram/3_publicados",
     "content_js": "/Users/orl/IA/Antigravity/toninas-app/src/lib/content.js",
     "google_photos_url": "https://photos.google.com/u/1/?hl=es",
-    "google_photos_account": "duplexlastoninas5@gmail.com"
+    "google_photos_account": "duplexlastoninas5@gmail.com",
+    "ig_graph_api_cmd": "python3 ~/.config/meta-ig-api/publish_ig.py --account duplex"
   }
 }

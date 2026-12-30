@@ -24,7 +24,7 @@ Guía lista para replicar en **Dúplex Las Toninas** la estrategia SEO de YouTub
   👉 https://wa.me/5491134610085?text=Hola!%20Vi%20los%20videos%20de%20D%C3%BAplex%20Las%20Toninas%20en%20YouTube%20y%20quiero%20consultar%20disponibilidad
 
   🌐 Calendario y Reservas Online: https://duplexlastoninas.com.ar/reservar
-  📸 Instagram Oficial: https://www.instagram.com/duplexlastoninas_/
+  📸 Instagram Oficial: https://www.instagram.com/duplextoninas/
   📞 Teléfono / WhatsApp: +54 9 11 3461-0085
   ```
 * **Palabras Clave del Canal:**

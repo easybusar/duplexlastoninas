@@ -73,7 +73,7 @@ export default function Footer() {
             <div style={{ display: "flex", gap: 12 }}>
               {[
                 { icon: "📘", label: "Facebook", href: "#" },
-                { icon: "📸", label: "Instagram", href: "https://www.instagram.com/duplexlastoninas_/" },
+                { icon: "📸", label: "Instagram", href: "https://www.instagram.com/duplextoninas/" },
                 { icon: "💬", label: "WhatsApp", href: whatsappUrl },
               ].map((s) => (
                 <a

@@ -26,6 +26,7 @@ import {
   getAttributionLabel,
   fetchUsdExchangeRate,
   getCachedUsdRate,
+  formatAvailabilityNoticeDates,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import BookingCalendar from "@/components/BookingCalendar";
@@ -3397,6 +3398,18 @@ function ConfiguracionSection({ siteSettings, onSave }) {
   const [caretakerPassword, setCaretakerPassword] = useState(
     siteSettings?.caretakerPassword || "toninas2025"
   );
+  const [availabilityNoticeEnabled, setAvailabilityNoticeEnabled] = useState(
+    siteSettings?.availabilityNoticeEnabled ?? true
+  );
+  const [availabilityNoticeDate, setAvailabilityNoticeDate] = useState(
+    siteSettings?.availabilityNoticeDate || "2027-01-12"
+  );
+  const [availabilityNoticeText, setAvailabilityNoticeText] = useState(
+    siteSettings?.availabilityNoticeText || "Todas las unidades completas"
+  );
+  const [availabilityNoticeTone, setAvailabilityNoticeTone] = useState(
+    siteSettings?.availabilityNoticeTone || "amber"
+  );
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
@@ -3416,6 +3429,10 @@ function ConfiguracionSection({ siteSettings, onSave }) {
       setAdminEmail(siteSettings.adminEmail || "admin@duplexlastoninas.com.ar");
       setAdminPassword(siteSettings.adminPassword || "admin123");
       setCaretakerPassword(siteSettings.caretakerPassword || "toninas2025");
+      setAvailabilityNoticeEnabled(siteSettings.availabilityNoticeEnabled ?? true);
+      setAvailabilityNoticeDate(siteSettings.availabilityNoticeDate || "2027-01-12");
+      setAvailabilityNoticeText(siteSettings.availabilityNoticeText || "Todas las unidades completas");
+      setAvailabilityNoticeTone(siteSettings.availabilityNoticeTone || "amber");
     }
   }, [siteSettings]);
 
@@ -3438,6 +3455,10 @@ function ConfiguracionSection({ siteSettings, onSave }) {
         adminEmail: adminEmail.trim(),
         adminPassword: adminPassword.trim(),
         caretakerPassword: caretakerPassword.trim(),
+        availabilityNoticeEnabled: Boolean(availabilityNoticeEnabled),
+        availabilityNoticeDate: availabilityNoticeDate || "2027-01-12",
+        availabilityNoticeText: availabilityNoticeText.trim() || "Todas las unidades completas",
+        availabilityNoticeTone: availabilityNoticeTone === "navy" ? "navy" : "amber",
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 4000);
@@ -3447,6 +3468,7 @@ function ConfiguracionSection({ siteSettings, onSave }) {
   };
 
   const previewCleanPhone = normalizeWhatsAppNumber(whatsappNumber);
+  const previewNoticeDates = formatAvailabilityNoticeDates(availabilityNoticeDate);
 
   return (
     <div className="space-y-6">
@@ -3466,6 +3488,128 @@ function ConfiguracionSection({ siteSettings, onSave }) {
         onSubmit={handleSubmit}
         className="rounded-[1.75rem] md:rounded-[2.25rem] bg-white p-6 sm:p-8 border border-[#D7E0EB] space-y-6 max-w-3xl"
       >
+        {/* Aviso de Ocupación Completa / Próxima Disponibilidad */}
+        <div className="rounded-2xl bg-[#EFEFEF]/60 p-5 border border-[#D7E0EB] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-amber-500 text-white shrink-0">
+                <Calendar className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-[#1E293B]">
+                  Aviso de Ocupación Completa en la Web
+                </h3>
+                <p className="text-xs text-[#5A697D]">
+                  Mostrá una barra superior, píldora en portada, aviso en /reservar y filtrá el mensaje de WhatsApp hasta la próxima fecha libre.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAvailabilityNoticeEnabled((v) => !v)}
+              role="switch"
+              aria-checked={availabilityNoticeEnabled}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-colors shrink-0 self-start sm:self-center ${
+                availabilityNoticeEnabled
+                  ? "bg-amber-500 hover:bg-amber-600 text-[#0F172A]"
+                  : "bg-white border border-[#D7E0EB] text-[#5A697D] hover:text-[#1E293B]"
+              }`}
+            >
+              <span
+                className={`size-2 rounded-full ${
+                  availabilityNoticeEnabled ? "bg-[#0F172A]" : "bg-slate-400"
+                }`}
+              />
+              <span>{availabilityNoticeEnabled ? "ACTIVO" : "DESACTIVADO"}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                htmlFor="config-notice-date"
+                className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1.5"
+              >
+                Disponible desde *
+              </label>
+              <input
+                id="config-notice-date"
+                type="date"
+                value={availabilityNoticeDate}
+                onChange={(e) => setAvailabilityNoticeDate(e.target.value)}
+                className="w-full rounded-xl bg-white border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="config-notice-tone"
+                className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1.5"
+              >
+                Estilo Visual
+              </label>
+              <select
+                id="config-notice-tone"
+                value={availabilityNoticeTone}
+                onChange={(e) => setAvailabilityNoticeTone(e.target.value)}
+                className="w-full rounded-xl bg-white border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
+              >
+                <option value="amber">Elegante Ámbar</option>
+                <option value="navy">Sutil Azul Marino</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="config-notice-text"
+                className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1.5"
+              >
+                Texto Corto
+              </label>
+              <input
+                id="config-notice-text"
+                type="text"
+                value={availabilityNoticeText}
+                onChange={(e) => setAvailabilityNoticeText(e.target.value)}
+                placeholder="Todas las unidades completas"
+                className="w-full rounded-xl bg-white border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-medium text-[#1E293B]"
+              />
+            </div>
+          </div>
+
+          {availabilityNoticeEnabled && previewNoticeDates && (
+            <div
+              className="rounded-xl px-4 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2"
+              style={{
+                backgroundColor: availabilityNoticeTone === "amber" ? "#0F172A" : "#1E293B",
+                color: "#FFFFFF",
+              }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="size-2 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: availabilityNoticeTone === "amber" ? "#F59E0B" : "#93C5FD",
+                  }}
+                />
+                <span>
+                  {availabilityNoticeText.trim() || "Todas las unidades completas"} hasta el {previewNoticeDates.long} · Próxima disponibilidad: {previewNoticeDates.short}
+                </span>
+              </span>
+              <span
+                className="rounded-full px-3 py-0.5 text-[11px] font-bold"
+                style={{
+                  backgroundColor: availabilityNoticeTone === "amber" ? "#D98A3C" : "#FFFFFF",
+                  color: "#0F172A",
+                }}
+              >
+                Reservar desde el {previewNoticeDates.short} →
+              </span>
+            </div>
+          )}
+        </div>
+
         {/* Número de WhatsApp */}
         <div className="rounded-2xl bg-[#EFEFEF]/60 p-5 border border-[#D7E0EB] space-y-4">
           <div className="flex items-center gap-3">

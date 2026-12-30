@@ -14,6 +14,7 @@ import {
   calculateStayPrice,
   formatDateDDMMAAAA,
   getStoredAdAttribution,
+  formatAvailabilityNoticeDates,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import { createBooking, getBookings, getProperties, getSiteSettings } from "@/lib/supabase";
@@ -102,6 +103,13 @@ function ReservarContent() {
     Number(siteSettings?.depositPercentage) ||
     Number(brand?.depositPercentage) ||
     50;
+  const noticeDates = siteSettings?.availabilityNoticeEnabled
+    ? formatAvailabilityNoticeDates(siteSettings?.availabilityNoticeDate)
+    : null;
+  const noticeText =
+    siteSettings?.availabilityNoticeText?.trim() || "Todas las unidades completas";
+  const noticeTone =
+    siteSettings?.availabilityNoticeTone === "navy" ? "navy" : "amber";
 
   const hasDates = Boolean(searchParams.get("checkIn") && searchParams.get("checkOut"));
   const initialProp =
@@ -293,9 +301,45 @@ function ReservarContent() {
       <main className="mx-auto max-w-[1280px] py-8 md:py-12">
         {/* STEP 1: FECHAS Y HUÉSPEDES */}
         {step === 1 && (
+          <div className="mx-auto max-w-2xl space-y-5">
+            {noticeDates && (
+              <div
+                className="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                style={
+                  noticeTone === "amber"
+                    ? { backgroundColor: "#FFFBEB", borderColor: "#FCD34D", color: "#78350F" }
+                    : { backgroundColor: "#E7EEF5", borderColor: "#CBD5E1", color: "#1E293B" }
+                }
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-extrabold text-sm">
+                    <span
+                      className="size-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: noticeTone === "amber" ? "#D97706" : "#1E293B" }}
+                    />
+                    <span>Disponibilidad agotada hasta el {noticeDates.long}</span>
+                  </div>
+                  <p className="text-xs font-medium opacity-90">
+                    {noticeText} hasta esa fecha. Para no perder tu lugar, elegí tu ingreso a partir del <strong>{noticeDates.short}</strong>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCheckIn(noticeDates.iso);
+                    if (selectedCheckOut && selectedCheckOut <= noticeDates.iso) {
+                      setSelectedCheckOut("");
+                    }
+                  }}
+                  className="rounded-xl px-4 py-2 text-xs font-bold shrink-0 self-start sm:self-center cursor-pointer bg-[#1E293B] hover:bg-[#0F172A] text-white transition-colors"
+                >
+                  Cargar fecha {noticeDates.short}
+                </button>
+              </div>
+            )}
           <form
             onSubmit={handleStep1}
-            className="mx-auto max-w-2xl rounded-[1.75rem] md:rounded-[2.5rem] bg-white p-6 sm:p-10 md:p-12 border border-[#D7E0EB] shadow-xs"
+            className="rounded-[1.75rem] md:rounded-[2.5rem] bg-white p-6 sm:p-10 md:p-12 border border-[#D7E0EB] shadow-xs"
           >
             <span className="text-xs font-bold uppercase tracking-widest text-[#5A697D]">
               Paso 1 de 4
@@ -401,6 +445,7 @@ function ReservarContent() {
               </span>
             </button>
           </form>
+          </div>
         )}
 
         {/* STEP 2: SELECCIÓN DE UNIDAD (CON FECHAS DESTACADAS Y GRANDES) */}

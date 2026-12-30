@@ -1,4 +1,4 @@
-# Pipeline Automático de Instagram & Shorts: Dúplex Las Toninas (`@duplexlastoninas_`)
+# Pipeline Automático de Instagram & Shorts: Dúplex Las Toninas (`@duplextoninas`)
 
 Este directorio organiza la producción audiovisual semanal de **Dúplex Las Toninas** con dirección de arte **`Cinema Split Poster — Edición Costa Lujo`** (Arena Dorada `#D98A3C` + Terracota Médano `#9E4D1B` + Azul Pizarra `#1E293B` + Marfil Mate `#F8FAFC`), escalonada un día después de `easybus` y bajo control estricto de aprobación previa.
 
@@ -15,11 +15,11 @@ Este directorio organiza la producción audiovisual semanal de **Dúplex Las Ton
    * Tras procesarlos, el agente elimina el crudo pesado para no ocupar disco.
 2. **`2_pendientes_aprobacion/`**:
    * Pieza lista (`.mp4` o carpeta de carrusel `.jpg`) + su archivo `.md` con copy de Instagram, menciones verificadas (`@turismolacosta @laberintolastoninas @lastoninasmilugarenelmundo`), teléfono sincronizado y SEO para YouTube Shorts.
-   * Apenas digas en el chat *"apruebo"*, se publica desde el navegador integrado en `@duplexlastoninas_` y pasa a `3_publicados/`.
+   * Apenas digas en el chat *"apruebo"*, se publica en `@duplextoninas` usando la **Instagram Graph API oficial** (`python3 ~/.config/meta-ig-api/publish_ig.py --account duplex ...`, nunca `--account easybus`) o el navegador integrado, y pasa a `3_publicados/`.
 3. **`3_publicados/`**:
    * Historial completo de Reels y Carruseles ya publicados.
 4. **`kit_qr_unidades/`**:
-   * Carteles listos para imprimir (`PNG` 300 DPI + `PDF`) con **Wi-Fi + Código QR directo a `@duplexlastoninas_`** para colocar en los 4 Dúplex y el Departamento.
+   * Carteles listos para imprimir (`PNG` 300 DPI + `PDF`) con **Wi-Fi + Código QR directo a `@duplextoninas`** para colocar en los 4 Dúplex y el Departamento.
 
 ## Uso Manual del Motor Local (`generar_pieza_toninas.py`)
 

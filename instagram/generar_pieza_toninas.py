@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Motor local de producción audiovisual — Dúplex Las Toninas (@duplexlastoninas_)
+Motor local de producción audiovisual — Dúplex Las Toninas (@duplextoninas)
 Modo Opción B ($0 API) · Dirección de Arte Exclusiva: Cinema Split Poster (Costa Lujo)
 
 Formatos soportados:
