@@ -5,7 +5,11 @@
     "instagram": "@duplextoninas",
     "instagram_url": "https://www.instagram.com/duplextoninas/",
     "youtube": "@duplexlastoninas",
+    "youtube_api_handle": "@duplexlastoninas3679",
+    "youtube_channel_id": "UCptO_szmKtQd0vOvUfaaFnA",
     "youtube_nombre_seo": "Dúplex Las Toninas | Alquiler Dueño Directo",
+    "tiktok": "@duplexlastoninas",
+    "tiktok_url": "https://www.tiktok.com/@duplexlastoninas",
     "web": "duplexlastoninas.com.ar",
     "web_url": "https://duplexlastoninas.com.ar",
     "reservar_url": "https://duplexlastoninas.com.ar/reservar",
@@ -93,6 +97,8 @@
     "content_js": "/Users/orl/IA/Antigravity/toninas-app/src/lib/content.js",
     "google_photos_url": "https://photos.google.com/u/1/?hl=es",
     "google_photos_account": "duplexlastoninas5@gmail.com",
-    "ig_graph_api_cmd": "python3 ~/.config/meta-ig-api/publish_ig.py --account duplex"
+    "ig_graph_api_cmd": "python3 ~/.config/meta-ig-api/publish_ig.py --account duplex",
+    "youtube_api_cmd": "python3 ~/.config/youtube-api/upload_yt.py --account duplex",
+    "tiktok_api_cmd": "python3 ~/.config/tiktok-api/upload_tiktok.py --account duplex"
   }
 }

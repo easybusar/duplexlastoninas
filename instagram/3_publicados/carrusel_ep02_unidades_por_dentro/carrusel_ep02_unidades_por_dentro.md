@@ -1,6 +1,6 @@
 # Carrusel Episodio 02 — Conocé nuestras 5 Unidades por Dentro y por Fuera (Publicado)
 
-* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplexlastoninas_/p/DhD9LqvknNz/`)
+* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplextoninas/p/DhD9LqvknNz/`)
 * **Día de Producción:** Jueves 17/12/2026
 * **Formato:** Carrusel de Instagram `4:5` (`1080×1350`, 6 diapositivas en alta resolución)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate)
@@ -14,7 +14,7 @@
 
 ---
 
-## 1. Copy para Instagram (`@duplexlastoninas_`)
+## 1. Copy para Instagram (`@duplextoninas`)
 
 🏡 **¿Cómo son por dentro nuestros 4 Dúplex y el Departamento en Las Toninas? Deslizá para hacer el tour completo 👉**
 
@@ -50,7 +50,7 @@ En **Calle 12 Nº 495** estás a solo **400 metros reales (4 cuadras rectas)** d
 
   📲 Consultá disponibilidad por WhatsApp: https://wa.me/5491134610085
   🌐 Ver calendario y precios online: https://duplexlastoninas.com.ar/reservar
-  📸 Seguinos en Instagram: https://www.instagram.com/duplexlastoninas_/
+  📸 Seguinos en Instagram: https://www.instagram.com/duplextoninas/
 
   #LasToninas #AlquilerLasToninas #DuplexLasToninas #PartidoDeLaCosta #Shorts
   ```

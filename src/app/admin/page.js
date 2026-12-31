@@ -27,6 +27,9 @@ import {
   fetchUsdExchangeRate,
   getCachedUsdRate,
   formatAvailabilityNoticeDates,
+  detectBookingGaps,
+  formatShortDayMonth,
+  diffNightsIso,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import BookingCalendar from "@/components/BookingCalendar";
@@ -3364,8 +3367,8 @@ function PagosSection({ bookings, siteSettings, expenses = [], onAddExpense, onD
   );
 }
 
-// ─── Configuración General (WhatsApp, Alias, Google Ads) ──────────────────
-function ConfiguracionSection({ siteSettings, onSave }) {
+// ─── Configuración General (WhatsApp, Alias, Promos, Google Ads) ───────────
+function ConfiguracionSection({ siteSettings, onSave, bookings = [], propertiesList = [] }) {
   const [whatsappNumber, setWhatsappNumber] = useState(
     siteSettings?.whatsappNumber || "5491134610085"
   );
@@ -3410,6 +3413,17 @@ function ConfiguracionSection({ siteSettings, onSave }) {
   const [availabilityNoticeTone, setAvailabilityNoticeTone] = useState(
     siteSettings?.availabilityNoticeTone || "amber"
   );
+  const [noticeDisplayMode, setNoticeDisplayMode] = useState(
+    siteSettings?.noticeDisplayMode || "auto_combo"
+  );
+  const [promotions, setPromotions] = useState(
+    Array.isArray(siteSettings?.promotions) ? siteSettings.promotions : []
+  );
+  const [newPromoUnit, setNewPromoUnit] = useState("duplex-1");
+  const [newPromoStart, setNewPromoStart] = useState("");
+  const [newPromoEnd, setNewPromoEnd] = useState("");
+  const [newPromoPct, setNewPromoPct] = useState(10);
+  const [newPromoLabel, setNewPromoLabel] = useState("Promo Hueco Libre");
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
@@ -3433,8 +3447,54 @@ function ConfiguracionSection({ siteSettings, onSave }) {
       setAvailabilityNoticeDate(siteSettings.availabilityNoticeDate || "2027-01-12");
       setAvailabilityNoticeText(siteSettings.availabilityNoticeText || "Todas las unidades completas");
       setAvailabilityNoticeTone(siteSettings.availabilityNoticeTone || "amber");
+      setNoticeDisplayMode(siteSettings.noticeDisplayMode || "auto_combo");
+      setPromotions(Array.isArray(siteSettings.promotions) ? siteSettings.promotions : []);
     }
   }, [siteSettings]);
+
+  const detectedGaps = useMemo(
+    () => detectBookingGaps(bookings, propertiesList, { minNights: 2, maxNights: 12 }),
+    [bookings, propertiesList]
+  );
+
+  const handleActivateGapPromo = (gap) => {
+    const exists = promotions.some(
+      (p) => p.unitId === gap.unitId && p.startDate === gap.startDate && p.endDate === gap.endDate
+    );
+    if (exists) return;
+    const newPromo = {
+      id: `promo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      unitId: gap.unitId,
+      startDate: gap.startDate,
+      endDate: gap.endDate,
+      discountPercent: 10,
+      label: `Promo ${gap.nights} noches`,
+      active: true,
+      source: "auto",
+    };
+    setPromotions((prev) => [newPromo, ...prev]);
+  };
+
+  const handleAddManualPromo = () => {
+    if (!newPromoStart || !newPromoEnd || newPromoEnd <= newPromoStart) {
+      alert("Elegí una fecha de inicio y fin válidas para la promoción.");
+      return;
+    }
+    const pct = Math.min(80, Math.max(1, Number(newPromoPct) || 10));
+    const newPromo = {
+      id: `promo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      unitId: newPromoUnit,
+      startDate: newPromoStart,
+      endDate: newPromoEnd,
+      discountPercent: pct,
+      label: newPromoLabel.trim() || `Promo -${pct}% OFF`,
+      active: true,
+      source: "manual",
+    };
+    setPromotions((prev) => [newPromo, ...prev]);
+    setNewPromoStart("");
+    setNewPromoEnd("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -3459,6 +3519,8 @@ function ConfiguracionSection({ siteSettings, onSave }) {
         availabilityNoticeDate: availabilityNoticeDate || "2027-01-12",
         availabilityNoticeText: availabilityNoticeText.trim() || "Todas las unidades completas",
         availabilityNoticeTone: availabilityNoticeTone === "navy" ? "navy" : "amber",
+        noticeDisplayMode,
+        promotions,
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 4000);
@@ -3525,21 +3587,24 @@ function ConfiguracionSection({ siteSettings, onSave }) {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label
-                htmlFor="config-notice-date"
+                htmlFor="config-notice-mode"
                 className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1.5"
               >
-                Disponible desde *
+                Cómo mostrar la barra superior
               </label>
-              <input
-                id="config-notice-date"
-                type="date"
-                value={availabilityNoticeDate}
-                onChange={(e) => setAvailabilityNoticeDate(e.target.value)}
+              <select
+                id="config-notice-mode"
+                value={noticeDisplayMode}
+                onChange={(e) => setNoticeDisplayMode(e.target.value)}
                 className="w-full rounded-xl bg-white border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
-              />
+              >
+                <option value="auto_combo">Combinado (Fecha libre + Promos activas)</option>
+                <option value="promos_only">Solo Promociones (reemplaza la advertencia)</option>
+                <option value="notice_only">Solo Advertencia de Fecha Disponible</option>
+              </select>
             </div>
 
             <div>
@@ -3558,6 +3623,24 @@ function ConfiguracionSection({ siteSettings, onSave }) {
                 <option value="amber">Elegante Ámbar</option>
                 <option value="navy">Sutil Azul Marino</option>
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="config-notice-date"
+                className="block text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-1.5"
+              >
+                Disponible desde *
+              </label>
+              <input
+                id="config-notice-date"
+                type="date"
+                value={availabilityNoticeDate}
+                onChange={(e) => setAvailabilityNoticeDate(e.target.value)}
+                className="w-full rounded-xl bg-white border border-[#D7E0EB] px-3.5 py-2.5 text-sm font-semibold text-[#1E293B]"
+              />
             </div>
 
             <div>
@@ -3608,6 +3691,221 @@ function ConfiguracionSection({ siteSettings, onSave }) {
               </span>
             </div>
           )}
+        </div>
+
+        {/* Detector Automático de Huecos y Promociones Editables */}
+        <div className="rounded-2xl bg-[#EFEFEF]/60 p-5 border border-[#D7E0EB] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-[#D98A3C] text-[#0F172A] shrink-0">
+                <Sparkles className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-[#1E293B]">
+                  Promociones y Huecos Libres entre Reservas
+                </h3>
+                <p className="text-xs text-[#5A697D]">
+                  Detectamos automáticamente días libres (2 a 12 noches) entre reservas. Activá cualquiera en promo o cargá tus propios períodos. Recordá tocar <strong>Guardar Configuración</strong> al final.
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full bg-white border border-[#D7E0EB] px-3 py-1 text-xs font-bold text-[#1E293B]">
+              {promotions.filter((p) => p.active).length} activas
+            </span>
+          </div>
+
+          {/* Huecos detectados automáticamente */}
+          <div className="rounded-xl bg-white border border-[#D7E0EB] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                Huecos detectados automáticamente ({detectedGaps.length})
+              </span>
+            </div>
+            {detectedGaps.length === 0 ? (
+              <p className="text-xs text-[#5A697D]">
+                No se detectaron huecos libres de 2 a 12 noches entre las reservas cargadas.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                {detectedGaps.map((gap) => {
+                  const alreadyAdded = promotions.some(
+                    (p) => p.unitId === gap.unitId && p.startDate === gap.startDate && p.endDate === gap.endDate
+                  );
+                  return (
+                    <div
+                      key={gap.key}
+                      className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-bold text-[#1E293B]">{gap.unitName}</span>{" "}
+                        <span className="font-semibold text-amber-800">
+                          {formatShortDayMonth(gap.startDate)} → {formatShortDayMonth(gap.endDate)} ({gap.nights} noches)
+                        </span>
+                        <span className="block text-[11px] text-[#5A697D]">{gap.between}</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={alreadyAdded}
+                        onClick={() => handleActivateGapPromo(gap)}
+                        className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors shrink-0 ${
+                          alreadyAdded
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
+                            : "bg-[#D98A3C] hover:bg-amber-600 text-[#0F172A] cursor-pointer"
+                        }`}
+                      >
+                        {alreadyAdded ? "Ya agregada ✓" : "+ Poner en Promo 10%"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Lista de Promociones Cargadas */}
+          {promotions.length > 0 && (
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B] block">
+                Promociones configuradas ({promotions.length})
+              </span>
+              {promotions.map((pm) => {
+                const uName =
+                  pm.unitId === "all"
+                    ? "Todas las unidades"
+                    : propertiesList.find((u) => u.id === pm.unitId)?.name || pm.unitId;
+                const n = diffNightsIso(pm.startDate, pm.endDate);
+                return (
+                  <div
+                    key={pm.id}
+                    className="rounded-xl bg-white border border-[#D7E0EB] p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-[#1E293B]">{uName}</span>
+                        <span className="rounded-full bg-[#EFEFEF] px-2 py-0.5 text-[10px] font-bold text-[#5A697D]">
+                          {pm.source === "auto" ? "Hueco auto" : "Manual"}
+                        </span>
+                        <span className="font-semibold text-[#5A697D]">
+                          {formatShortDayMonth(pm.startDate)} → {formatShortDayMonth(pm.endDate)} ({n} noches)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={pm.label || ""}
+                        onChange={(e) =>
+                          setPromotions((prev) =>
+                            prev.map((x) => (x.id === pm.id ? { ...x, label: e.target.value } : x))
+                          )
+                        }
+                        placeholder="Etiqueta"
+                        className="w-36 rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-1.5 text-xs font-medium text-[#1E293B]"
+                      />
+                      <label className="inline-flex items-center gap-1 font-bold text-[#1E293B]">
+                        <input
+                          type="number"
+                          min={1}
+                          max={80}
+                          value={pm.discountPercent}
+                          onChange={(e) =>
+                            setPromotions((prev) =>
+                              prev.map((x) =>
+                                x.id === pm.id
+                                  ? { ...x, discountPercent: Math.min(80, Math.max(1, Number(e.target.value) || 0)) }
+                                  : x
+                              )
+                            )
+                          }
+                          className="w-16 rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2 py-1.5 text-xs font-bold text-center text-[#1E293B]"
+                        />
+                        <span>%</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPromotions((prev) =>
+                            prev.map((x) => (x.id === pm.id ? { ...x, active: !x.active } : x))
+                          )
+                        }
+                        className={`rounded-full px-3 py-1.5 text-[11px] font-bold cursor-pointer ${
+                          pm.active
+                            ? "bg-amber-500 text-[#0F172A]"
+                            : "bg-[#EFEFEF] text-[#5A697D]"
+                        }`}
+                      >
+                        {pm.active ? "Activa" : "Pausada"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPromotions((prev) => prev.filter((x) => x.id !== pm.id))}
+                        aria-label="Eliminar promoción"
+                        className="size-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Agregar Promo Manual */}
+          <div className="rounded-xl bg-white border border-dashed border-[#D7E0EB] p-3.5 space-y-2.5">
+            <span className="text-xs font-bold text-[#1E293B] block">
+              + Crear promoción manual para cualquier fecha o período
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+              <select
+                value={newPromoUnit}
+                onChange={(e) => setNewPromoUnit(e.target.value)}
+                className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2 font-semibold text-[#1E293B]"
+              >
+                {propertiesList.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+                <option value="all">Todas las unidades</option>
+              </select>
+              <input
+                type="date"
+                value={newPromoStart}
+                onChange={(e) => setNewPromoStart(e.target.value)}
+                className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2 font-semibold text-[#1E293B]"
+              />
+              <input
+                type="date"
+                min={newPromoStart}
+                value={newPromoEnd}
+                onChange={(e) => setNewPromoEnd(e.target.value)}
+                className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2 font-semibold text-[#1E293B]"
+              />
+              <input
+                type="number"
+                min={1}
+                max={80}
+                value={newPromoPct}
+                onChange={(e) => setNewPromoPct(e.target.value)}
+                placeholder="% OFF"
+                className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2 font-bold text-center text-[#1E293B]"
+              />
+              <input
+                type="text"
+                value={newPromoLabel}
+                onChange={(e) => setNewPromoLabel(e.target.value)}
+                placeholder="Etiqueta"
+                className="rounded-lg bg-[#F8FAFC] border border-[#D7E0EB] px-2.5 py-2 font-medium text-[#1E293B]"
+              />
+              <button
+                type="button"
+                onClick={handleAddManualPromo}
+                className="rounded-lg bg-[#1E293B] hover:bg-[#0F172A] text-white px-3 py-2 font-bold cursor-pointer"
+              >
+                + Agregar
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Número de WhatsApp */}
@@ -4188,6 +4486,8 @@ export default function AdminPage() {
             <ConfiguracionSection
               siteSettings={siteSettings}
               onSave={handleSaveSiteSettings}
+              bookings={bookingsList}
+              propertiesList={propertiesList}
             />
           )}
         </main>

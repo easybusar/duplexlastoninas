@@ -1,6 +1,6 @@
 # Episodio 03 — Verano en Las Toninas a 400m Reales del Mar (Publicado)
 
-* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplexlastoninas_/reel/Dhk2PnqAl9E/`) y YouTube Shorts (`https://youtube.com/shorts/peZxPnInvmA`)
+* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplextoninas/reel/Dhk2PnqAl9E/`) y YouTube Shorts (`https://youtube.com/shorts/peZxPnInvmA`)
 * **Día de Producción:** Martes 29/12/2026
 * **Material Base (100% Real · Fotos 2027 + Playa + Toma Aérea, $0 API):**
   * Escena 1 (`2.6 s`): [01_playa_bajada_madera_toninas.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg) — Bajada de madera a las playas amplias de Las Toninas
@@ -17,7 +17,7 @@
 
 ---
 
-## 1. Copy para Instagram Reel (`@duplexlastoninas_`)
+## 1. Copy para Instagram Reel (`@duplextoninas`)
 
 🌊 **¿Buscás verano tranquilo en familia a 4 cuadras reales del mar en Las Toninas?**
 
@@ -55,7 +55,7 @@ En **Calle 12 Nº 495** caminás solo **400 metros rectos** hasta el sector prot
 
   📲 Consultá disponibilidad por WhatsApp: https://wa.me/5491134610085
   🌐 Calendario online y reservas: https://duplexlastoninas.com.ar/reservar
-  📸 Instagram oficial: https://www.instagram.com/duplexlastoninas_/
+  📸 Instagram oficial: https://www.instagram.com/duplextoninas/
 
   Música: "Beach Party" Kevin MacLeod (incompetech.com)
   Licensed under Creative Commons: By Attribution 4.0 License
@@ -64,5 +64,5 @@ En **Calle 12 Nº 495** caminás solo **400 metros rectos** hasta el sector prot
   ```
 
 ---
-✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/reel/Dhk2PnqAl9E/
+✅ **Publicado en Instagram:** https://www.instagram.com/duplextoninas/reel/Dhk2PnqAl9E/
 ✅ **Publicado en YouTube Shorts:** https://youtube.com/shorts/peZxPnInvmA

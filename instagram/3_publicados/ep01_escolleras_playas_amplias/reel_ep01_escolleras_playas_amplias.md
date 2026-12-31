@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Copy para Instagram Reel (`@duplexlastoninas_`)
+## 1. Copy para Instagram Reel (`@duplextoninas`)
 
 🌊 **¿Sabías por qué en nuestra zona de Las Toninas la playa sigue ancha todo el día, incluso cuando sube la marea?**
 
@@ -46,11 +46,11 @@ En **Calle 12 Nº 495** estamos ubicados a solo **400 metros reales del mar** (4
 
   📲 Consultá por WhatsApp: https://wa.me/5491134610085
   🌐 Ver calendario y precios online: https://duplexlastoninas.com.ar/reservar
-  📸 Seguinos en Instagram: https://www.instagram.com/duplexlastoninas_/
+  📸 Seguinos en Instagram: https://www.instagram.com/duplextoninas/
 
   #LasToninas #AlquilerLasToninas #PartidoDeLaCosta #DuplexLasToninas #Shorts
   ```
 
 ---
-✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/reel/Dg5j1RcAX4-/
+✅ **Publicado en Instagram:** https://www.instagram.com/duplextoninas/reel/Dg5j1RcAX4-/
 ✅ **Publicado en YouTube Shorts:** https://youtube.com/shorts/Aj-IdCJeynI

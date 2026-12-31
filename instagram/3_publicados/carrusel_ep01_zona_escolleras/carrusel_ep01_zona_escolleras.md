@@ -13,7 +13,7 @@
 
 ---
 
-## Copy para Instagram (`@duplexlastoninas_`)
+## Copy para Instagram (`@duplextoninas`)
 
 🌊 **5 razones por las que las familias que conocen la zona de escolleras de Las Toninas siempre vuelven (deslizá 👉)**
 
@@ -33,4 +33,4 @@ Cuando buscás descanso real en la Costa, la ubicación cambia todas tus vacacio
 #LasToninas #DuplexLasToninas #AlquilerLasToninas #VeranoEnLasToninas #PartidoDeLaCosta #CostaAtlantica #AlquilerDueñoDirecto #AlquilerTemporario #VacacionesEnLaCosta #VacacionesEnFamilia #PlayasDeLaCosta #LaberintoLasToninas
 
 ---
-✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/p/DhAgBOOEZq0/
+✅ **Publicado en Instagram:** https://www.instagram.com/duplextoninas/p/DhAgBOOEZq0/

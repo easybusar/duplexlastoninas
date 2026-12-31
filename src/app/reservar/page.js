@@ -15,6 +15,9 @@ import {
   formatDateDDMMAAAA,
   getStoredAdAttribution,
   formatAvailabilityNoticeDates,
+  getActivePromotionsForWeb,
+  formatShortDayMonth,
+  diffNightsIso,
 } from "@/lib/data";
 import { siteContent } from "@/lib/content";
 import { createBooking, getBookings, getProperties, getSiteSettings } from "@/lib/supabase";
@@ -110,6 +113,7 @@ function ReservarContent() {
     siteSettings?.availabilityNoticeText?.trim() || "Todas las unidades completas";
   const noticeTone =
     siteSettings?.availabilityNoticeTone === "navy" ? "navy" : "amber";
+  const activePromos = getActivePromotionsForWeb(siteSettings, liveBookings);
 
   const hasDates = Boolean(searchParams.get("checkIn") && searchParams.get("checkOut"));
   const initialProp =
@@ -144,7 +148,7 @@ function ReservarContent() {
   const selectedPropertyData = propertiesList.find((p) => p.id === selectedProperty);
   const pricing =
     selectedPropertyData && selectedCheckIn && selectedCheckOut
-      ? calculateStayPrice(selectedPropertyData, selectedCheckIn, selectedCheckOut, activeDepositPercentage)
+      ? calculateStayPrice(selectedPropertyData, selectedCheckIn, selectedCheckOut, activeDepositPercentage, activePromos)
       : null;
 
   const handleStep1 = async (e) => {
@@ -175,6 +179,12 @@ function ReservarContent() {
       }
 
       const total = pricing?.total || 0;
+      const promoNoteText = pricing?.hasPromo
+        ? pricing.promoSummary
+            .map((pm) => `Promo aplicada: ${pm.label} (-${pm.pct}% · ${pm.nights}n · ahorro $${pm.savings.toLocaleString("es-AR")})`)
+            .join(" | ")
+        : "";
+      const combinedNotes = [guestData.notes?.trim(), promoNoteText].filter(Boolean).join("\n");
       const adAttr = getStoredAdAttribution();
       const bookingSource = adAttr?.source ? adAttr.source : "web";
       await createBooking({
@@ -182,7 +192,7 @@ function ReservarContent() {
         guest_name: guestData.name,
         guest_phone: guestData.phone,
         guest_residence: guestData.residence,
-        guest_notes: guestData.notes,
+        guest_notes: combinedNotes,
         check_in: selectedCheckIn,
         check_out: selectedCheckOut,
         guests: selectedGuests,
@@ -302,6 +312,42 @@ function ReservarContent() {
         {/* STEP 1: FECHAS Y HUÉSPEDES */}
         {step === 1 && (
           <div className="mx-auto max-w-2xl space-y-5">
+            {activePromos.length > 0 && (
+              <div className="rounded-2xl p-4 sm:p-5 border border-amber-300 bg-amber-50 space-y-2.5">
+                <div className="flex items-center gap-2 font-extrabold text-sm text-amber-900">
+                  <Sparkles className="size-4 text-amber-600 shrink-0" />
+                  <span>¡Aprovechá estas fechas con descuento!</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {activePromos.map((pm) => {
+                    const uName =
+                      pm.unitId === "all"
+                        ? "Cualquier unidad"
+                        : propertiesList.find((u) => u.id === pm.unitId)?.name || pm.unitId;
+                    const n = diffNightsIso(pm.startDate, pm.endDate);
+                    return (
+                      <button
+                        key={pm.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCheckIn(pm.startDate);
+                          setSelectedCheckOut(pm.endDate);
+                          if (pm.unitId !== "all") setSelectedProperty(pm.unitId);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#1E293B] hover:text-white border border-amber-300 px-3 py-1.5 text-xs font-bold text-[#1E293B] transition-colors cursor-pointer"
+                      >
+                        <span className="rounded-full bg-[#D98A3C] text-[#0F172A] px-2 py-0.5 text-[11px] font-extrabold">
+                          -{pm.discountPercent}%
+                        </span>
+                        <span>
+                          {uName} · {formatShortDayMonth(pm.startDate)}-{formatShortDayMonth(pm.endDate)} ({n}n)
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {noticeDates && (
               <div
                 className="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -539,7 +585,8 @@ function ReservarContent() {
                     prop,
                     selectedCheckIn,
                     selectedCheckOut,
-                    activeDepositPercentage
+                    activeDepositPercentage,
+                    activePromos
                   );
                   const isSelected = selectedProperty === prop.id;
 
@@ -561,16 +608,21 @@ function ReservarContent() {
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute top-3 right-3 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-[#1E293B] shadow-xs">
-                            {calc.hasSeasonalRate
+                            {calc.hasPromo || calc.hasSeasonalRate
                               ? `$${calc.avgPerNight.toLocaleString("es-AR")} / noche (prom.)`
                               : `$${Number(prop.pricePerNight).toLocaleString("es-AR")} / noche`}
                           </div>
-                          {calc.hasSeasonalRate && (
+                          {calc.hasPromo ? (
+                            <div className="absolute top-3 left-3 rounded-full bg-[#D98A3C] backdrop-blur-md px-2.5 py-1 text-[11px] font-extrabold text-[#0F172A] flex items-center gap-1 shadow-xs">
+                              <Sparkles className="size-3" />
+                              <span>-{calc.promoSummary[0]?.pct}% Promo</span>
+                            </div>
+                          ) : calc.hasSeasonalRate ? (
                             <div className="absolute top-3 left-3 rounded-full bg-amber-500/95 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white flex items-center gap-1 shadow-xs">
                               <Sparkles className="size-3" />
                               <span>Tarifa de Temporada</span>
                             </div>
-                          )}
+                          ) : null}
                           {isSelected && (
                             <div className="absolute inset-0 bg-[#1E293B]/35 backdrop-blur-[2px] flex items-center justify-center">
                               <span className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#1E293B] shadow-md">
@@ -592,10 +644,25 @@ function ReservarContent() {
                           </div>
 
                           <div className="mt-4 rounded-2xl bg-[#EFEFEF]/70 p-3.5 border border-[#D7E0EB] space-y-1.5 text-xs">
+                            {calc.hasPromo && (
+                              <div className="pb-1.5 mb-1.5 border-b border-amber-200 text-[11px] text-amber-900 font-bold flex items-center justify-between gap-1">
+                                <span className="inline-flex items-center gap-1">
+                                  <Sparkles className="size-3 text-amber-600" />
+                                  <span>{calc.promoSummary[0]?.label}</span>
+                                </span>
+                                <span>−${calc.discountAmount.toLocaleString("es-AR")}</span>
+                              </div>
+                            )}
                             {calc.hasSeasonalRate && (
                               <div className="pb-1.5 mb-1.5 border-b border-[#D7E0EB] text-[11px] text-amber-800 font-semibold flex items-center gap-1">
                                 <Sparkles className="size-3 text-amber-600" />
                                 <span>Incluye tarifa especial por temporada alta</span>
+                              </div>
+                            )}
+                            {calc.hasPromo && (
+                              <div className="flex justify-between text-[#5A697D]">
+                                <span>Sin descuento</span>
+                                <s className="font-medium">${calc.regularTotal.toLocaleString("es-AR")}</s>
                               </div>
                             )}
                             <div className="flex justify-between text-[#5A697D]">
@@ -977,6 +1044,27 @@ function ReservarContent() {
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-[#D7E0EB] space-y-2">
+                  {pricing.hasPromo && (
+                    <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-1.5 mb-2">
+                      <div className="flex items-center justify-between font-extrabold text-amber-900">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Sparkles className="size-3.5 text-amber-600" />
+                          <span>Promoción Aplicada</span>
+                        </span>
+                        <span>−${pricing.discountAmount.toLocaleString("es-AR")}</span>
+                      </div>
+                      <div className="space-y-0.5 text-[11px] text-amber-900/90">
+                        {pricing.promoSummary.map((pm, idx) => (
+                          <div key={pm.id || idx} className="flex justify-between">
+                            <span>
+                              {pm.label} (-{pm.pct}% · {pm.nights} {pm.nights === 1 ? "noche" : "noches"}):
+                            </span>
+                            <span className="font-bold">−${pm.savings.toLocaleString("es-AR")}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {pricing.hasSeasonalRate && (
                     <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 mb-2">
                       <div className="flex items-center gap-1.5 font-bold mb-1">
@@ -993,6 +1081,12 @@ function ReservarContent() {
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+                  {pricing.hasPromo && (
+                    <div className="flex justify-between text-xs text-[#5A697D]">
+                      <span>Subtotal sin descuento</span>
+                      <s className="font-medium">${pricing.regularTotal.toLocaleString("es-AR")}</s>
                     </div>
                   )}
                   <div className="flex justify-between text-sm">

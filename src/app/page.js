@@ -13,8 +13,11 @@ import {
   sanitizeAmenities,
   formatAvailabilityNoticeDates,
   buildAvailabilityNoticeWhatsAppMessage,
+  getActivePromotionsForWeb,
+  formatShortDayMonth,
+  diffNightsIso,
 } from "@/lib/data";
-import { getProperties, getSiteSettings, registerSiteVisit } from "@/lib/supabase";
+import { getProperties, getSiteSettings, getBookings, registerSiteVisit } from "@/lib/supabase";
 import { siteContent } from "@/lib/content";
 import {
   Sparkles,
@@ -94,7 +97,7 @@ function RivrRingLogo({ className = "size-6" }) {
 }
 
 // ─── 1. HERO SECTION RIVR (Framed Canvas + Video + Cutout Corner Dock) ──────
-function RivrHeroSection({ heroRef, whatsappNumber, availabilityNotice, noticeDates, waFilteredMessage }) {
+function RivrHeroSection({ heroRef, whatsappNumber, availabilityNotice, noticeDates, noticeDisplayMode, activePromos, waFilteredMessage }) {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [checkIn, setCheckIn] = useState("");
@@ -297,35 +300,65 @@ function RivrHeroSection({ heroRef, whatsappNumber, availabilityNotice, noticeDa
 
         {/* Center Hero Headline & Persuasive SEO Description */}
         <div className="relative z-10 my-auto flex flex-col items-center justify-center px-5 py-10 text-center max-w-5xl mx-auto">
-          {availabilityNotice && noticeDates && (
-            <Link
-              href={`/reservar?checkIn=${noticeDates.iso}`}
-              className="mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold border backdrop-blur-md transition-transform hover:scale-[1.02] shadow-sm"
-              style={
-                availabilityNotice.tone === "amber"
-                  ? {
-                      backgroundColor: "rgba(245, 158, 11, 0.22)",
-                      borderColor: "rgba(252, 211, 77, 0.6)",
-                      color: "#FEF3C7",
-                    }
-                  : {
-                      backgroundColor: "rgba(15, 23, 42, 0.65)",
-                      borderColor: "rgba(147, 197, 253, 0.45)",
-                      color: "#FFFFFF",
-                    }
-              }
-            >
-              <span
-                className="size-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor: availabilityNotice.tone === "amber" ? "#FBBF24" : "#93C5FD",
-                }}
-              />
-              <span>
-                Sin lugares hasta el {noticeDates.short} · ¡Reservá desde el {noticeDates.long}!
-              </span>
-            </Link>
-          )}
+          {(() => {
+            const hasPromos = Array.isArray(activePromos) && activePromos.length > 0;
+            const maxPct = hasPromos
+              ? Math.max(...activePromos.map((pm) => Number(pm.discountPercent) || 0))
+              : 0;
+            const showPromoPill = hasPromos && (noticeDisplayMode === "promos_only" || noticeDisplayMode === "auto_combo");
+            const showDatePill = !showPromoPill && availabilityNotice && noticeDates && noticeDisplayMode !== "promos_only";
+
+            if (showPromoPill) {
+              return (
+                <a
+                  href="#unidades"
+                  className="mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold border backdrop-blur-md transition-transform hover:scale-[1.02] shadow-sm"
+                  style={{
+                    backgroundColor: "rgba(217, 138, 60, 0.25)",
+                    borderColor: "rgba(252, 211, 77, 0.65)",
+                    color: "#FEF3C7",
+                  }}
+                >
+                  <Sparkles className="size-3.5 text-amber-300 shrink-0" />
+                  <span>
+                    {activePromos.length} {activePromos.length === 1 ? "fecha en promo" : "fechas en promo"} con hasta -{maxPct}% OFF · Ver ahora
+                  </span>
+                </a>
+              );
+            }
+            if (showDatePill) {
+              return (
+                <Link
+                  href={`/reservar?checkIn=${noticeDates.iso}`}
+                  className="mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold border backdrop-blur-md transition-transform hover:scale-[1.02] shadow-sm"
+                  style={
+                    availabilityNotice.tone === "amber"
+                      ? {
+                          backgroundColor: "rgba(245, 158, 11, 0.22)",
+                          borderColor: "rgba(252, 211, 77, 0.6)",
+                          color: "#FEF3C7",
+                        }
+                      : {
+                          backgroundColor: "rgba(15, 23, 42, 0.65)",
+                          borderColor: "rgba(147, 197, 253, 0.45)",
+                          color: "#FFFFFF",
+                        }
+                  }
+                >
+                  <span
+                    className="size-2 rounded-full shrink-0"
+                    style={{
+                      backgroundColor: availabilityNotice.tone === "amber" ? "#FBBF24" : "#93C5FD",
+                    }}
+                  />
+                  <span>
+                    Sin lugares hasta el {noticeDates.short} · ¡Reservá desde el {noticeDates.long}!
+                  </span>
+                </Link>
+              );
+            }
+            return null;
+          })()}
           <h1
             data-slot="hero-title"
             className="hero-anim-title mb-5 text-[clamp(2.35rem,1.35rem+4.5vw,5.25rem)] leading-[1.03] font-extrabold tracking-[-0.035em] text-white text-balance drop-shadow-[0_4px_24px_rgba(15,23,42,0.5)]"
@@ -875,7 +908,7 @@ const UNIT_VIDEOS = [
 ];
 
 // ─── 4. CATÁLOGO DE ALOJAMIENTO (4 Dúplex, 1 Departamento y 2 Tarjetas de Video) ──
-function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber }) {
+function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber, activePromos = [] }) {
   const [filter, setFilter] = useState("todos");
   const [items, setItems] = useState(properties);
   const { brand, unitsSection } = siteContent;
@@ -946,6 +979,48 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
           </div>
         </div>
 
+        {/* Tira de Fechas Especiales en Promoción (Huecos detectados / manuales) */}
+        {activePromos.length > 0 && (
+          <div id="promos" className="mb-8 rounded-2xl bg-amber-50/90 border border-amber-200 p-4 sm:p-5 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                <Sparkles className="size-4 text-amber-600" />
+                <span>Fechas Especiales en Promoción</span>
+              </span>
+              <span className="text-xs font-medium text-amber-900/80">
+                Tocá una fecha para ir directo al resumen con descuento
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {activePromos.map((pm) => {
+                const targetProp =
+                  pm.unitId === "all"
+                    ? null
+                    : items.find((u) => u.id === pm.unitId);
+                const unitLabel = targetProp?.name || (pm.unitId === "all" ? "Todas las unidades" : pm.unitId);
+                const nights = diffNightsIso(pm.startDate, pm.endDate);
+                const href = `/reservar?${pm.unitId !== "all" ? `property=${pm.unitId}&` : ""}checkIn=${pm.startDate}&checkOut=${pm.endDate}`;
+                return (
+                  <Link
+                    key={pm.id}
+                    href={href}
+                    onClick={() => trackAdsConversion("click_promo_pill", { promo: pm.label, pct: pm.discountPercent })}
+                    className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#1E293B] hover:text-white border border-amber-300 px-3.5 py-1.5 text-xs font-bold text-[#1E293B] transition-all shadow-2xs"
+                  >
+                    <span className="rounded-full bg-[#D98A3C] text-[#0F172A] px-2 py-0.5 text-[11px] font-extrabold">
+                      -{pm.discountPercent}%
+                    </span>
+                    <span>
+                      {unitLabel} · {formatShortDayMonth(pm.startDate)} al {formatShortDayMonth(pm.endDate)} ({nights}n)
+                    </span>
+                    <ArrowUpRight className="size-3.5 shrink-0" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Units Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {filtered.map((prop) => {
@@ -953,9 +1028,19 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
             const hasSeasons = (prop.seasonalRates || prop.seasonal_rates || []).length > 0;
             const cleanAmenities = sanitizeAmenities(prop.amenities || [], prop.type || "duplex");
             const unitVideo = UNIT_VIDEO_MAP[prop.id] || null;
+            const unitPromo =
+              activePromos.find((pm) => pm.unitId === prop.id || pm.unitId === "all") || null;
+            const promoPrice = unitPromo
+              ? Math.round(currentPrice * (1 - Number(unitPromo.discountPercent) / 100))
+              : currentPrice;
+            const unitReserveHref = unitPromo
+              ? `/reservar?property=${prop.id}&checkIn=${unitPromo.startDate}&checkOut=${unitPromo.endDate}`
+              : `/reservar?property=${prop.id}`;
             const unitWaUrl = buildWhatsAppUrl(
               whatsappNumber,
-              `Hola! Estoy viendo la web de Dúplex Las Toninas y quiero consultar disponibilidad y precio por el ${prop.name} (hasta ${prop.capacity} personas).`
+              unitPromo
+                ? `Hola! Vi en la web la promo -${unitPromo.discountPercent}% en ${prop.name} (${formatShortDayMonth(unitPromo.startDate)} al ${formatShortDayMonth(unitPromo.endDate)}) y quiero consultar.`
+                : `Hola! Estoy viendo la web de Dúplex Las Toninas y quiero consultar disponibilidad y precio por el ${prop.name} (hasta ${prop.capacity} personas).`
             );
 
             return (
@@ -976,14 +1061,26 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-3 right-3 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1 text-xs font-extrabold text-[#1E293B] shadow-xs">
-                      ${currentPrice.toLocaleString("es-AR")} / noche
+                      {unitPromo ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <s className="text-slate-400 font-semibold">${currentPrice.toLocaleString("es-AR")}</s>
+                          <span>${promoPrice.toLocaleString("es-AR")} / noche</span>
+                        </span>
+                      ) : (
+                        `$${currentPrice.toLocaleString("es-AR")} / noche`
+                      )}
                     </div>
-                    {hasSeasons && (
+                    {unitPromo ? (
+                      <div className="absolute top-3 left-3 rounded-full bg-[#D98A3C] backdrop-blur-md px-2.5 py-1 text-[11px] font-extrabold text-[#0F172A] flex items-center gap-1 shadow-xs">
+                        <Sparkles className="size-3" />
+                        <span>-{unitPromo.discountPercent}% · {formatShortDayMonth(unitPromo.startDate)}-{formatShortDayMonth(unitPromo.endDate)}</span>
+                      </div>
+                    ) : hasSeasons ? (
                       <div className="absolute top-3 left-3 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white flex items-center gap-1 shadow-xs">
                         <Sparkles className="size-3" />
                         <span>Temporadas</span>
                       </div>
-                    )}
+                    ) : null}
                     <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
                       <span className="rounded-full bg-[#1E293B]/80 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white">
                         Ver {prop.images.length} fotos{unitVideo ? " + video" : ""}
@@ -1067,13 +1164,13 @@ function RivrUnitsCatalogSection({ onOpenGallery, onOpenVideo, whatsappNumber })
                     <span>WhatsApp</span>
                   </a>
                   <Link
-                    href={`/reservar?property=${prop.id}`}
+                    href={unitReserveHref}
                     onClick={() =>
                       trackAdsConversion("begin_checkout", { unit: prop.name })
                     }
                     className="flex-1 py-2 px-3 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
                   >
-                    <span>Reservar</span>
+                    <span>{unitPromo ? "Ver promo" : "Reservar"}</span>
                     <span className="flex size-5 items-center justify-center rounded-full bg-white/20">
                       <ArrowUpRight className="size-3" />
                     </span>
@@ -1916,16 +2013,22 @@ export default function HomePage() {
   const [galleryProperty, setGalleryProperty] = useState(null);
   const [activeVideoModal, setActiveVideoModal] = useState(null);
   const [siteSettings, setSiteSettings] = useState(getStoredSiteSettings);
+  const [liveBookings, setLiveBookings] = useState(null);
   const [showFloatingWa, setShowFloatingWa] = useState(false);
   const [visitCount, setVisitCount] = useState(1042);
   const heroRef = useRef(null);
 
-  // Cargar teléfono de WhatsApp y configuración general desde Supabase y LocalStorage
+  // Cargar teléfono de WhatsApp, configuración y reservas en vivo desde Supabase
   useEffect(() => {
     setSiteSettings(getStoredSiteSettings());
     getSiteSettings()
       .then((s) => {
         if (s) setSiteSettings(s);
+      })
+      .catch(() => {});
+    getBookings()
+      .then((data) => {
+        if (Array.isArray(data)) setLiveBookings(data);
       })
       .catch(() => {});
 
@@ -1961,7 +2064,12 @@ export default function HomePage() {
 
   const activePhone =
     siteSettings?.whatsappNumber || siteContent.brand.whatsappNumber;
-  const activeMessage = buildAvailabilityNoticeWhatsAppMessage(siteSettings);
+  const activePromos = getActivePromotionsForWeb(siteSettings, liveBookings);
+  const noticeDisplayMode = siteSettings?.noticeDisplayMode || "auto_combo";
+  const maxPromoPct = activePromos.length > 0
+    ? Math.max(...activePromos.map((pm) => Number(pm.discountPercent) || 0))
+    : 0;
+  const activeMessage = buildAvailabilityNoticeWhatsAppMessage(siteSettings, activePromos);
   const noticeDates = siteSettings?.availabilityNoticeEnabled
     ? formatAvailabilityNoticeDates(siteSettings?.availabilityNoticeDate)
     : null;
@@ -1973,17 +2081,21 @@ export default function HomePage() {
         }
       : null;
 
+  const showTopPromos = activePromos.length > 0 && (noticeDisplayMode === "promos_only" || noticeDisplayMode === "auto_combo");
+  const showTopNotice = Boolean(availabilityNotice && noticeDates && noticeDisplayMode !== "promos_only");
+  const showTopBar = showTopPromos || showTopNotice;
+
   return (
     <div
       className={`rivr rivr-scroll-root ${
         showFloatingWa ? "scrolled" : ""
       } relative min-h-svh bg-[#EFEFEF] text-[#1E293B] antialiased`}
     >
-      {availabilityNotice && noticeDates && (
+      {showTopBar && (
         <div
           className="px-4 py-2.5 text-center text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
           style={{
-            backgroundColor: availabilityNotice.tone === "amber" ? "#0F172A" : "#1E293B",
+            backgroundColor: availabilityNotice?.tone === "navy" ? "#1E293B" : "#0F172A",
             color: "#FFFFFF",
           }}
         >
@@ -1991,24 +2103,39 @@ export default function HomePage() {
             <span
               className="size-2 rounded-full shrink-0"
               style={{
-                backgroundColor: availabilityNotice.tone === "amber" ? "#F59E0B" : "#93C5FD",
+                backgroundColor: showTopPromos ? "#D98A3C" : availabilityNotice?.tone === "navy" ? "#93C5FD" : "#F59E0B",
               }}
             />
             <span>
-              {availabilityNotice.text} hasta el {noticeDates.long} · Próxima disponibilidad: {noticeDates.short}
+              {showTopNotice && showTopPromos
+                ? `${availabilityNotice.text} hasta el ${noticeDates.short} · Huecos en promo hasta -${maxPromoPct}% OFF`
+                : showTopPromos
+                ? `Fechas especiales en promoción con hasta -${maxPromoPct}% OFF`
+                : `${availabilityNotice.text} hasta el ${noticeDates.long} · Próxima disponibilidad: ${noticeDates.short}`}
             </span>
           </span>
-          <Link
-            href={`/reservar?checkIn=${noticeDates.iso}`}
-            onClick={() => trackAdsConversion("click_reservar_notice_banner")}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-transform hover:scale-[1.03]"
-            style={{
-              backgroundColor: availabilityNotice.tone === "amber" ? "#D98A3C" : "#FFFFFF",
-              color: "#0F172A",
-            }}
-          >
-            <span>Reservar desde el {noticeDates.short} →</span>
-          </Link>
+          {showTopPromos ? (
+            <a
+              href="#promos"
+              onClick={() => trackAdsConversion("click_promo_top_bar")}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-transform hover:scale-[1.03]"
+              style={{ backgroundColor: "#D98A3C", color: "#0F172A" }}
+            >
+              <span>Ver fechas en promo →</span>
+            </a>
+          ) : (
+            <Link
+              href={`/reservar?checkIn=${noticeDates.iso}`}
+              onClick={() => trackAdsConversion("click_reservar_notice_banner")}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-transform hover:scale-[1.03]"
+              style={{
+                backgroundColor: availabilityNotice.tone === "amber" ? "#D98A3C" : "#FFFFFF",
+                color: "#0F172A",
+              }}
+            >
+              <span>Reservar desde el {noticeDates.short} →</span>
+            </Link>
+          )}
         </div>
       )}
       <div className="scroll-sentinel" aria-hidden="true" />
@@ -2017,6 +2144,8 @@ export default function HomePage() {
         whatsappNumber={activePhone}
         availabilityNotice={availabilityNotice}
         noticeDates={noticeDates}
+        noticeDisplayMode={noticeDisplayMode}
+        activePromos={activePromos}
         waFilteredMessage={activeMessage}
       />
       <RivrMetricsSection />
@@ -2025,6 +2154,7 @@ export default function HomePage() {
         onOpenGallery={(prop) => setGalleryProperty(prop)}
         onOpenVideo={(vid) => setActiveVideoModal(vid)}
         whatsappNumber={activePhone}
+        activePromos={activePromos}
       />
       <RivrGallerySection />
       <RivrLocationSection />

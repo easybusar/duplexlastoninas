@@ -1,6 +1,6 @@
 # Episodio 02 — Parrilla Individual, Dúplex 2027 a 400m y Reserva Directa (Publicado)
 
-* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplexlastoninas_/reel/DhjGWVQg29P/`)
+* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplextoninas/reel/DhjGWVQg29P/`)
 * **Ubicación etiquetada:** `Las Toninas, Costa Atlántica Argentina`
 * **Día de Actualización:** Martes 29/12/2026
 * **Material Base (100% Real · Fotos HD 2027 + Toma Aérea, $0 API):**
@@ -18,7 +18,7 @@
 
 ---
 
-## 1. Copy para Instagram Reel (`@duplexlastoninas_`)
+## 1. Copy para Instagram Reel (`@duplextoninas`)
 
 🔥 **Volver de la playa y prender tu propia parrilla a 4 cuadras del mar: ese es el plan en Las Toninas.**
 
@@ -56,7 +56,7 @@ En **Calle 12 Nº 495** disfrutás de un barrio residencial tranquilo y familiar
 
   📲 Consultá disponibilidad por WhatsApp: https://wa.me/5491134610085
   🌐 Calendario online y reservas: https://duplexlastoninas.com.ar/reservar
-  📸 Instagram oficial: https://www.instagram.com/duplexlastoninas_/
+  📸 Instagram oficial: https://www.instagram.com/duplextoninas/
 
   Música: "Paradise Found" Kevin MacLeod (incompetech.com)
   Licensed under Creative Commons: By Attribution 4.0 License
@@ -65,5 +65,5 @@ En **Calle 12 Nº 495** disfrutás de un barrio residencial tranquilo y familiar
   ```
 
 ---
-✅ **Publicado en Instagram:** https://www.instagram.com/duplexlastoninas_/reel/DhjGWVQg29P/
+✅ **Publicado en Instagram:** https://www.instagram.com/duplextoninas/reel/DhjGWVQg29P/
 ✅ **Publicado en YouTube Shorts:** https://youtube.com/shorts/1k4qRUFHt84

@@ -420,8 +420,9 @@ export function isDateRangeAvailable(propertyId, checkIn, checkOut, excludeBooki
  * Calcula el monto de la estadía contemplando tarifas por temporada / rangos de alta demanda.
  * Acepta tanto un objeto property completo como un número de tarifa base.
  */
-export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDepositPct = null) {
+export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDepositPct = null, promotionsOverride = null) {
   const prop = typeof propertyOrPrice === "object" && propertyOrPrice !== null ? propertyOrPrice : null;
+  const propId = prop?.id || null;
   const basePrice = prop
     ? Number(prop.price_per_night || prop.pricePerNight || 45000)
     : Number(propertyOrPrice) || 45000;
@@ -434,14 +435,22 @@ export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDep
       : Number(storedSettings?.depositPercentage || 50);
   const depositRatio = (pct > 0 ? pct : 50) / 100;
 
+  const activePromos = Array.isArray(promotionsOverride)
+    ? promotionsOverride.filter((pm) => pm && pm.active && Number(pm.discountPercent) > 0)
+    : (storedSettings?.promotions || []).filter((pm) => pm && pm.active && Number(pm.discountPercent) > 0);
+
   if (!checkIn || !checkOut) {
     return {
       days: 1,
+      regularTotal: basePrice,
+      discountAmount: 0,
       total: basePrice,
       deposit: Math.round(basePrice * depositRatio),
       depositPercentage: pct,
       avgPerNight: basePrice,
       hasSeasonalRate: false,
+      hasPromo: false,
+      promoSummary: [],
       breakdown: [
         {
           name: "Tarifa Estándar",
@@ -458,9 +467,11 @@ export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDep
   const diffTime = endDate.getTime() - startDate.getTime();
   const totalNights = Math.max(1, Math.round(diffTime / (1000 * 60 * 60 * 24)));
 
-  let totalAmount = 0;
+  let regularTotal = 0;
+  let totalDiscount = 0;
   let hasSeasonalRate = false;
   const ratesMap = {};
+  const promoMap = {};
 
   const cur = new Date(startDate);
   for (let i = 0; i < totalNights; i++) {
@@ -476,23 +487,22 @@ export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDep
       return nightStr >= sStart && nightStr <= sEnd;
     });
 
+    let nightPrice = basePrice;
     if (matchedSeason) {
       hasSeasonalRate = true;
-      const ratePrice = Number(matchedSeason.pricePerNight || matchedSeason.price_per_night || basePrice);
-      totalAmount += ratePrice;
+      nightPrice = Number(matchedSeason.pricePerNight || matchedSeason.price_per_night || basePrice);
       const key = matchedSeason.id || matchedSeason.name || "season";
       if (!ratesMap[key]) {
         ratesMap[key] = {
           name: matchedSeason.name || "Temporada Alta",
-          pricePerNight: ratePrice,
+          pricePerNight: nightPrice,
           nights: 0,
           subtotal: 0,
         };
       }
       ratesMap[key].nights += 1;
-      ratesMap[key].subtotal += ratePrice;
+      ratesMap[key].subtotal += nightPrice;
     } else {
-      totalAmount += basePrice;
       if (!ratesMap["base"]) {
         ratesMap["base"] = {
           name: "Tarifa Estándar",
@@ -505,20 +515,56 @@ export function calculateStayPrice(propertyOrPrice, checkIn, checkOut, customDep
       ratesMap["base"].subtotal += basePrice;
     }
 
+    regularTotal += nightPrice;
+
+    // Buscar la mejor promoción activa aplicable a esta noche y unidad (endDate es exclusiva = check-out)
+    if (activePromos.length > 0 && propId) {
+      const matchingPromos = activePromos.filter((pm) => {
+        if (pm.unitId !== "all" && pm.unitId !== propId) return false;
+        return nightStr >= pm.startDate && nightStr < pm.endDate;
+      });
+      if (matchingPromos.length > 0) {
+        const best = matchingPromos.reduce((acc, item) =>
+          Number(item.discountPercent) > Number(acc.discountPercent) ? item : acc
+        );
+        const pctOff = Math.min(80, Math.max(0, Number(best.discountPercent) || 0));
+        const discVal = Math.round(nightPrice * (pctOff / 100));
+        totalDiscount += discVal;
+        const pKey = best.id || `${best.label}-${pctOff}`;
+        if (!promoMap[pKey]) {
+          promoMap[pKey] = {
+            id: best.id,
+            label: best.label || `Promo -${pctOff}%`,
+            pct: pctOff,
+            nights: 0,
+            savings: 0,
+          };
+        }
+        promoMap[pKey].nights += 1;
+        promoMap[pKey].savings += discVal;
+      }
+    }
+
     cur.setDate(cur.getDate() + 1);
   }
 
+  const finalTotal = Math.max(0, regularTotal - totalDiscount);
   const breakdown = Object.values(ratesMap);
-  const deposit = Math.round(totalAmount * depositRatio);
-  const avgPerNight = Math.round(totalAmount / totalNights);
+  const promoSummary = Object.values(promoMap);
+  const deposit = Math.round(finalTotal * depositRatio);
+  const avgPerNight = Math.round(finalTotal / totalNights);
 
   return {
     days: totalNights,
-    total: totalAmount,
+    regularTotal,
+    discountAmount: totalDiscount,
+    total: finalTotal,
     deposit,
     depositPercentage: pct,
     avgPerNight,
     hasSeasonalRate,
+    hasPromo: totalDiscount > 0,
+    promoSummary,
     breakdown,
   };
 }
@@ -559,7 +605,116 @@ export const defaultSiteSettings = {
   availabilityNoticeDate: "2027-01-12",
   availabilityNoticeText: "Todas las unidades completas",
   availabilityNoticeTone: "amber",
+  noticeDisplayMode: "auto_combo",
+  promotions: [],
 };
+
+export function diffNightsIso(startIso, endIso) {
+  if (!startIso || !endIso) return 0;
+  const d1 = new Date(startIso + "T12:00:00");
+  const d2 = new Date(endIso + "T12:00:00");
+  return Math.max(0, Math.round((d2.getTime() - d1.getTime()) / 86400000));
+}
+
+export function formatShortDayMonth(isoDate) {
+  if (!isoDate || typeof isoDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || "";
+  const [, m, d] = isoDate.split("-");
+  return `${d}/${m}`;
+}
+
+export function detectBookingGaps(bookingsList = [], propertiesList = [], options = {}) {
+  const minNights = options.minNights ?? 2;
+  const maxNights = options.maxNights ?? 12;
+  const todayIso = options.fromDate || new Date().toISOString().split("T")[0];
+
+  const units = Array.isArray(propertiesList) && propertiesList.length > 0 ? propertiesList : properties;
+  const activeBookings = (Array.isArray(bookingsList) ? bookingsList : []).filter(
+    (b) => b && b.status !== "cancelled" && (b.checkIn || b.check_in) && (b.checkOut || b.check_out)
+  );
+
+  const gaps = [];
+  for (const unit of units) {
+    const unitBookings = activeBookings
+      .filter((b) => (b.propertyId || b.property_id) === unit.id)
+      .map((b) => ({
+        start: (b.checkIn || b.check_in).slice(0, 10),
+        end: (b.checkOut || b.check_out).slice(0, 10),
+        guest: b.guestName || b.guest_name || "Reserva",
+      }))
+      .filter((b) => b.end >= todayIso)
+      .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+
+    if (unitBookings.length === 0) continue;
+
+    // 1. Si hay espacio entre hoy y la primera reserva futura
+    const first = unitBookings[0];
+    if (first.start > todayIso) {
+      const n = diffNightsIso(todayIso, first.start);
+      if (n >= minNights && n <= maxNights) {
+        gaps.push({
+          key: `gap-${unit.id}-${todayIso}-${first.start}`,
+          unitId: unit.id,
+          unitName: unit.name,
+          startDate: todayIso,
+          endDate: first.start,
+          nights: n,
+          between: `Libre antes de ${first.guest}`,
+        });
+      }
+    }
+
+    // 2. Espacios entre reservas consecutivas (merge de solapamientos para exactitud)
+    let currentEnd = first.end;
+    let prevGuest = first.guest;
+    for (let i = 1; i < unitBookings.length; i++) {
+      const b = unitBookings[i];
+      if (b.start > currentEnd) {
+        const n = diffNightsIso(currentEnd, b.start);
+        if (n >= minNights && n <= maxNights) {
+          gaps.push({
+            key: `gap-${unit.id}-${currentEnd}-${b.start}`,
+            unitId: unit.id,
+            unitName: unit.name,
+            startDate: currentEnd,
+            endDate: b.start,
+            nights: n,
+            between: `Entre ${prevGuest} y ${b.guest}`,
+          });
+        }
+      }
+      if (b.end > currentEnd) {
+        currentEnd = b.end;
+        prevGuest = b.guest;
+      }
+    }
+  }
+
+  return gaps.sort((a, b) => (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0));
+}
+
+export function getActivePromotionsForWeb(siteSettings, bookingsList = null) {
+  const todayIso = new Date().toISOString().split("T")[0];
+  const raw = Array.isArray(siteSettings?.promotions) ? siteSettings.promotions : [];
+  return raw
+    .filter((pm) => {
+      if (!pm || !pm.active) return false;
+      if (!pm.startDate || !pm.endDate || pm.endDate <= pm.startDate) return false;
+      if (pm.endDate <= todayIso) return false;
+      const pct = Number(pm.discountPercent);
+      if (isNaN(pct) || pct <= 0 || pct > 80) return false;
+      // Si tenemos lista de reservas viva, ocultar promos cuyo hueco ya fue reservado
+      if (Array.isArray(bookingsList)) {
+        if (pm.unitId === "all") {
+          return properties.some((u) =>
+            isDateRangeAvailable(u.id, pm.startDate, pm.endDate, null, bookingsList)
+          );
+        }
+        return isDateRangeAvailable(pm.unitId, pm.startDate, pm.endDate, null, bookingsList);
+      }
+      return true;
+    })
+    .sort((a, b) => (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0));
+}
 
 const MONTHS_ES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -580,12 +735,23 @@ export function formatAvailabilityNoticeDates(isoDate) {
   };
 }
 
-export function buildAvailabilityNoticeWhatsAppMessage(siteSettings) {
-  if (siteSettings?.availabilityNoticeEnabled && siteSettings?.availabilityNoticeDate) {
-    const f = formatAvailabilityNoticeDates(siteSettings.availabilityNoticeDate);
-    if (f) {
-      return `¡Hola! Vi en la web que están completos hasta el ${f.short}. Quería consultar disponibilidad a partir del ${f.long}.`;
-    }
+export function buildAvailabilityNoticeWhatsAppMessage(siteSettings, activePromos = []) {
+  const mode = siteSettings?.noticeDisplayMode || "auto_combo";
+  const hasPromos = Array.isArray(activePromos) && activePromos.length > 0;
+  const maxPct = hasPromos
+    ? Math.max(...activePromos.map((p) => Number(p.discountPercent) || 0))
+    : 0;
+  const showNotice = Boolean(siteSettings?.availabilityNoticeEnabled && siteSettings?.availabilityNoticeDate);
+  const f = showNotice ? formatAvailabilityNoticeDates(siteSettings.availabilityNoticeDate) : null;
+
+  if (hasPromos && mode === "auto_combo" && f) {
+    return `¡Hola! Vi en la web que están completos hasta el ${f.short} y tienen fechas en promoción (hasta -${maxPct}% OFF). Quería consultar disponibilidad.`;
+  }
+  if (hasPromos && (mode === "promos_only" || mode === "auto_combo")) {
+    return `¡Hola! Vi en la web las fechas en promoción (hasta -${maxPct}% OFF) en Dúplex Las Toninas. Quería consultar disponibilidad.`;
+  }
+  if (showNotice && f) {
+    return `¡Hola! Vi en la web que están completos hasta el ${f.short}. Quería consultar disponibilidad a partir del ${f.long}.`;
   }
   return (
     siteSettings?.whatsappDefaultMessage ||
