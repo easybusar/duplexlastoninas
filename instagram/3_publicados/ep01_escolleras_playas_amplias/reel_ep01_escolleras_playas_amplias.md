@@ -3,13 +3,13 @@
 * **Estado:** ⏳ Pendiente de Aprobación Previa (Única pieza activa en cola — Freno Anti-Acumulación)
 * **Video Base Generado en Google Flow (`Veo 3.1 - Lite`, `10 puntos`, quedan `986 puntos`):**
   * Proyecto en Flow: `Dúplex Las Toninas` (`https://flow.google.com/project/cfa36db3-e83e-4f64-9fed-43ec2262171a`)
-  * Ingrediente usado: [escolleras-playa.png](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png) *(también quedaron guardadas `DUPLEX1.jpg` y `DUPLEX2.JPG` en la biblioteca de Flow para los próximos episodios)*
+  * Ingrediente usado: [escolleras-playa.png](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/escolleras-playa.png) *(también quedaron guardadas `DUPLEX1.jpg` y `DUPLEX2.JPG` en la biblioteca de Flow para los próximos episodios)*
   * Toma: 1 sola toma continua cinematográfica (`9:16`, `8 s`, hora dorada sobre las escolleras de piedra y la playa ancha de Las Toninas, sin edificios altos, sin palmeras ni elementos inventados)
-* **Audio:** `0%` audio sintético de Veo · `100%` mezcla libre de derechos (CC0 / Dominio Público) de **guitarra acústica cálida de verano + sonido real suave de olas de playa** ([verano_guitarra_y_olas_toninas_pd.ogg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/audio/verano_guitarra_y_olas_toninas_pd.ogg), `-14 LUFS`)
+* **Audio:** `0%` audio sintético de Veo · `100%` mezcla libre de derechos (CC0 / Dominio Público) de **guitarra acústica cálida de verano + sonido real suave de olas de playa** ([verano_guitarra_y_olas_toninas_pd.ogg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/audio/verano_guitarra_y_olas_toninas_pd.ogg), `-14 LUFS`)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate, animado en 3 capas)
 * **Archivos Finales Listos:**
-  * Instagram Reel / YouTube Short (`1080×1920`, `8 s`): [reel_ep01_escolleras_playas_amplias.mp4](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_ep01_escolleras_playas_amplias.mp4)
-  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep01_escolleras_4x5.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/portada_ep01_escolleras_4x5.jpg)
+  * Instagram Reel / YouTube Short (`1080×1920`, `8 s`): [reel_ep01_escolleras_playas_amplias.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/reel_ep01_escolleras_playas_amplias.mp4)
+  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep01_escolleras_4x5.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/portada_ep01_escolleras_4x5.jpg)
 
 ---
 

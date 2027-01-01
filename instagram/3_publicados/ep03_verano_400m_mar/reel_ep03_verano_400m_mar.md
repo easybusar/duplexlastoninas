@@ -3,17 +3,17 @@
 * **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/duplextoninas/reel/Dhk2PnqAl9E/`) y YouTube Shorts (`https://youtube.com/shorts/peZxPnInvmA`)
 * **Día de Producción:** Martes 29/12/2026
 * **Material Base (100% Real · Fotos 2027 + Playa + Toma Aérea, $0 API):**
-  * Escena 1 (`2.6 s`): [01_playa_bajada_madera_toninas.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg) — Bajada de madera a las playas amplias de Las Toninas
-  * Escena 2 (`2.6 s`): [frente-05.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/frente/frente-05.jpg) — Frente soleado de los 4 Dúplex en Calle 12 Nº 495 (espacio descubierto al frente)
-  * Escena 3 (`2.4 s`): [duplex-1-02.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-1/duplex-1-02.jpg) — Living-comedor luminoso de 2 plantas con escalera
-  * Escena 4 (`2.4 s`): [duplex-2-12.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-2/duplex-2-12.jpg) — Dormitorio matrimonial luminoso con salida al balcón
-  * Escena 5 (`2.4 s`): [duplex-1-08.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-1/duplex-1-08.jpg) — Patio privado con parrilla individual
-  * Escena 6 (`3.2 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4) (`0.2s–3.4s`) — Toma aérea real sobre la costa y escolleras de Las Toninas
-* **Audio (Con Ritmo Playero Upbeat):** *"Beach Party"* — Kevin MacLeod (`incompetech.com`), bajo licencia Creative Commons: By Attribution 4.0 ([beach_party_ccby.mp3](file:///Users/orl/IA/Antigravity/toninas-app/instagram/audio/beach_party_ccby.mp3), desde `12.0 s`, `48 kHz AAC -14 LUFS`)
+  * Escena 1 (`2.6 s`): [01_playa_bajada_madera_toninas.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg) — Bajada de madera a las playas amplias de Las Toninas
+  * Escena 2 (`2.6 s`): [frente-05.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/frente/frente-05.jpg) — Frente soleado de los 4 Dúplex en Calle 12 Nº 495 (espacio descubierto al frente)
+  * Escena 3 (`2.4 s`): [duplex-1-02.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-1/duplex-1-02.jpg) — Living-comedor luminoso de 2 plantas con escalera
+  * Escena 4 (`2.4 s`): [duplex-2-12.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-2/duplex-2-12.jpg) — Dormitorio matrimonial luminoso con salida al balcón
+  * Escena 5 (`2.4 s`): [duplex-1-08.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-1/duplex-1-08.jpg) — Patio privado con parrilla individual
+  * Escena 6 (`3.2 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/public/videos/portada.mp4) (`0.2s–3.4s`) — Toma aérea real sobre la costa y escolleras de Las Toninas
+* **Audio (Con Ritmo Playero Upbeat):** *"Beach Party"* — Kevin MacLeod (`incompetech.com`), bajo licencia Creative Commons: By Attribution 4.0 ([beach_party_ccby.mp3](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/audio/beach_party_ccby.mp3), desde `12.0 s`, `48 kHz AAC -14 LUFS`)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate, animado en 3 capas)
 * **Archivos Finales Listos:**
-  * Instagram Reel / YouTube Short (`1080×1920`, `13.3 s`): [reel_ep03_verano_400m_mar.mp4](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_ep03_verano_400m_mar.mp4)
-  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep03_verano_4x5.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/portada_ep03_verano_4x5.jpg)
+  * Instagram Reel / YouTube Short (`1080×1920`, `13.3 s`): [reel_ep03_verano_400m_mar.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/reel_ep03_verano_400m_mar.mp4)
+  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep03_verano_4x5.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/portada_ep03_verano_4x5.jpg)
 
 ---
 

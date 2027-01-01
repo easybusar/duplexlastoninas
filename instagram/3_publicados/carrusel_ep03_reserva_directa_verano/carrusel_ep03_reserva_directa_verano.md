@@ -1,16 +1,16 @@
-# Carrusel Episodio 03 — Cómo Reservar Directo sin Comisiones y Congelar tu Estadía en Pesos (Pendiente de Aprobación)
+# Carrusel Episodio 03 — Cómo Reservar Directo sin Comisiones y Congelar tu Estadía en Pesos (Publicado)
 
-* **Estado:** ⏳ Pendiente de Aprobación Previa (Única pieza activa en cola — Freno Anti-Acumulación)
+* **Estado:** ✅ Publicado en Instagram (`https://www.instagram.com/p/DhnoHOrmq3K/`), YouTube Shorts (`https://youtube.com/shorts/Wzon3jWn0ys`) y TikTok (Borradores / Inbox)
 * **Día de Producción:** Jueves 31/12/2026
 * **Formato:** Carrusel de Instagram `4:5` (`1080×1350`, 6 diapositivas en alta resolución)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate)
-* **Carpeta de Slides:** [carrusel_ep03_reserva_directa_verano/](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano)
-  1. [01-portada-reserva-directa.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/01-portada-reserva-directa.jpg) — Portada monumental `SIN COMISIÓN` · Trato 100% dueño directo
-  2. [02-elegi-fechas-online.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/02-elegi-fechas-online.jpg) — Paso 01: Calendario en vivo en `duplexlastoninas.com.ar` (4 Dúplex hasta 6P y 1 Depto 1º piso hasta 5P)
-  3. [03-congelar-tarifa-pesos.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/03-congelar-tarifa-pesos.jpg) — Paso 02: Seña del 50% para congelar tarifa en pesos y pagos parciales a tu ritmo
-  4. [04-escolleras-400m-mar.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/04-escolleras-400m-mar.jpg) — Paso 03: A 400 metros reales de las playas más amplias protegidas por escolleras y a 5 min del Parque Laberinto
-  5. [05-parrilla-auto-equipamiento.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/05-parrilla-auto-equipamiento.jpg) — Paso 04: Parrilla propia, espacio descubierto al frente y equipamiento completo
-  6. [06-cierre-consultar-fechas.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/06-cierre-consultar-fechas.jpg) — Cierre `RESERVÁ HOY` · WhatsApp `11 3461-0085` y `duplexlastoninas.com.ar`
+* **Carpeta de Slides:** [carrusel_ep03_reserva_directa_verano/](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano)
+  1. [01-portada-reserva-directa.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/01-portada-reserva-directa.jpg) — Portada monumental `SIN COMISIÓN` · Trato 100% dueño directo
+  2. [02-elegi-fechas-online.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/02-elegi-fechas-online.jpg) — Paso 01: Calendario en vivo en `duplexlastoninas.com.ar` (4 Dúplex hasta 6P y 1 Depto 1º piso hasta 5P)
+  3. [03-congelar-tarifa-pesos.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/03-congelar-tarifa-pesos.jpg) — Paso 02: Seña del 50% para congelar tarifa en pesos y pagos parciales a tu ritmo
+  4. [04-escolleras-400m-mar.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/04-escolleras-400m-mar.jpg) — Paso 03: A 400 metros reales de las playas más amplias protegidas por escolleras y a 5 min del Parque Laberinto
+  5. [05-parrilla-auto-equipamiento.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/05-parrilla-auto-equipamiento.jpg) — Paso 04: Parrilla propia, espacio descubierto al frente y equipamiento completo
+  6. [06-cierre-consultar-fechas.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep03_reserva_directa_verano/06-cierre-consultar-fechas.jpg) — Cierre `RESERVÁ HOY` · WhatsApp `11 3461-0085` y `duplexlastoninas.com.ar`
 
 ---
 
@@ -58,6 +58,6 @@ En **Calle 12 Nº 495** alquilás **100% sin comisiones inmobiliarias**, a solo 
 
 ## 3. Estado de Publicación
 
+* ✅ **Instagram (`@duplextoninas` · Graph API):** Publicado → https://www.instagram.com/p/DhnoHOrmq3K/ (`id: 18199869898399169`)
 * ✅ **YouTube Shorts (`@duplexlastoninas3679`):** Publicado (`public`) → https://youtube.com/shorts/Wzon3jWn0ys
 * ✅ **TikTok (`@duplexlastoninas`):** Subido a Borradores / Inbox (`publish_id: v_inbox_file~v2.7725441974972254216`) — listo para revisar y tocar Publicar desde la app de TikTok.
-* ⏳ **Instagram (`@duplextoninas`):** Pendiente — la pestaña en `instagram.com` quedó abierta en el diálogo de nueva publicación; se pausó porque se denegó el permiso para subir las 6 imágenes `.jpg` desde el navegador.

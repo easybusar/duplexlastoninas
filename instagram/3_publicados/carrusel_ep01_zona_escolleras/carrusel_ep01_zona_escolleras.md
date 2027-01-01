@@ -3,7 +3,7 @@
 * **Estado:** ⏳ Pendiente de Aprobación Previa (Única pieza activa en cola — Freno Anti-Acumulación)
 * **Formato:** Carrusel de Instagram `4:5` (`1080×1350`, 6 diapositivas en alta resolución)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate)
-* **Carpeta de Slides:** [carrusel_ep01_zona_escolleras/](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep01_zona_escolleras)
+* **Carpeta de Slides:** [carrusel_ep01_zona_escolleras/](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep01_zona_escolleras)
   1. `01-portada-playa-ancha.jpg` — Portada monumental `PLAYA ANCHA`
   2. `02-ventaja-escolleras.jpg` — Arena ancha incluso cuando sube la marea
   3. `03-auto-al-frente-400m.jpg` — Dejás el auto al frente y vas caminando al mar (400m)

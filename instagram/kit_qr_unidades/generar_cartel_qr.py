@@ -9,11 +9,11 @@ import os
 import subprocess
 from PIL import Image
 
-OUT_DIR = "/Users/orl/IA/Antigravity/toninas-app/instagram/kit_qr_unidades"
+OUT_DIR = "/Users/orl/IA/Antigravity/Las Toninas/instagram/kit_qr_unidades"
 ART_DIR = "/Users/orl/.gemini/antigravity/brain/7935e5a0-5d66-4dd2-b3cc-dc0cab345797"
-FONTS = "/Users/orl/IA/Antigravity/toninas-app/instagram/fonts"
-LOGO = "/Users/orl/IA/Antigravity/toninas-app/public/logo.png"
-BG = "/Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png"
+FONTS = "/Users/orl/IA/Antigravity/Las Toninas/instagram/fonts"
+LOGO = "/Users/orl/IA/Antigravity/Las Toninas/public/logo.png"
+BG = "/Users/orl/IA/Antigravity/Las Toninas/public/fotos/escolleras-playa.png"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TARGET_URL = "https://www.instagram.com/duplextoninas/"
 

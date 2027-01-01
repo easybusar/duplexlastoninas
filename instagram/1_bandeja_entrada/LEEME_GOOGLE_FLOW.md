@@ -4,13 +4,13 @@ Arrastrá a esta carpeta (`1_bandeja_entrada/`) cualquier foto/video nuevo del c
 
 ## 1. Los Ingredientes Oficiales para Subir como Referencia en Flow
 
-* **Playa y Escolleras:** `/Users/orl/IA/Antigravity/toninas-app/public/fotos/escolleras-playa.png`
-* **Bajada de Madera a la Playa (Real — Google Fotos):** `/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg`
-* **Frente Real de los Dúplex (Calle 12 Nº 495):** `/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX1.jpg` y `/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/07_exterior_frente_jardin_balcon.jpg`
-* **Patio Real con Parrilla de Ladrillo (Dúplex — Google Fotos):** `/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/06_duplex_patio_parrilla_ladrillo.jpg`
-* **Terraza Techada Real con Parrilla (Depto 1º Piso — Google Fotos):** `/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/04_depto_terraza_parrilla_ladrillo.jpg`
-* **Interior Real (Living con Escalera — Google Fotos):** `/Users/orl/IA/Antigravity/toninas-app/instagram/assets_referencia/google_photos/09_duplex_living_escalera.jpg`
-* **Frente Departamento 1º Piso:** `/Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DEPARTAMENTO.jpg`
+* **Playa y Escolleras:** `/Users/orl/IA/Antigravity/Las Toninas/public/fotos/escolleras-playa.png`
+* **Bajada de Madera a la Playa (Real — Google Fotos):** `/Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/01_playa_bajada_madera_toninas.jpg`
+* **Frente Real de los Dúplex (Calle 12 Nº 495):** `/Users/orl/IA/Antigravity/Las Toninas/public/fotos/FRENTE/DUPLEX1.jpg` y `/Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/07_exterior_frente_jardin_balcon.jpg`
+* **Patio Real con Parrilla de Ladrillo (Dúplex — Google Fotos):** `/Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/06_duplex_patio_parrilla_ladrillo.jpg`
+* **Terraza Techada Real con Parrilla (Depto 1º Piso — Google Fotos):** `/Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/04_depto_terraza_parrilla_ladrillo.jpg`
+* **Interior Real (Living con Escalera — Google Fotos):** `/Users/orl/IA/Antigravity/Las Toninas/instagram/assets_referencia/google_photos/09_duplex_living_escalera.jpg`
+* **Frente Departamento 1º Piso:** `/Users/orl/IA/Antigravity/Las Toninas/public/fotos/FRENTE/DEPARTAMENTO.jpg`
 
 > **Regla de Oro:** Pedile a Google Flow únicamente la **toma cinematográfica limpia sin textos ni logos** y respetando siempre la arquitectura real (sin splits de aire acondicionado, sin cocheras techadas ni piletas). Nuestro motor `generar_pieza_toninas.py` silencia el audio sintético de Veo y estampa encima el marco, la tipografía `Plus Jakarta Sans` y la barra bicolor `Cinema Split Poster`.
 

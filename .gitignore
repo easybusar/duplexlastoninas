@@ -22,6 +22,9 @@
 
 # misc
 .DS_Store
+Icon*
+__pycache__/
+*.pyc
 *.pem
 *.zip
 

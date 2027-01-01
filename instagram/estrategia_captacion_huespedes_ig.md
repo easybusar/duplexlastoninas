@@ -9,8 +9,8 @@ Adaptación del protocolo de captación posservicio de `easybus` al alquiler tem
 Durante toda la semana de vacaciones, la primera pregunta de toda la familia al llegar es **la clave del Wi-Fi**, y el momento de mayor disfrute es **el asado en la parrilla individual o la vuelta de la playa**:
 
 * **Archivos listos para imprimir (A5 / Acrílico de mesa o Imán de heladera):**
-  * PNG Alta Resolución: [cartel_qr_wifi_instagram_toninas.png](file:///Users/orl/IA/Antigravity/toninas-app/instagram/kit_qr_unidades/cartel_qr_wifi_instagram_toninas.png)
-  * PDF Listo para Imprenta: [cartel_qr_wifi_instagram_toninas.pdf](file:///Users/orl/IA/Antigravity/toninas-app/instagram/kit_qr_unidades/cartel_qr_wifi_instagram_toninas.pdf)
+  * PNG Alta Resolución: [cartel_qr_wifi_instagram_toninas.png](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/kit_qr_unidades/cartel_qr_wifi_instagram_toninas.png)
+  * PDF Listo para Imprenta: [cartel_qr_wifi_instagram_toninas.pdf](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/kit_qr_unidades/cartel_qr_wifi_instagram_toninas.pdf)
 * **Cómo funciona:** Unifica en una sola pieza con diseño **`Cinema Split Poster`** los casilleros para anotar Red/Clave Wi-Fi de la unidad + un **Código QR escaneable** directo a `https://www.instagram.com/duplextoninas/`.
 * **Por qué multiplica el alcance:** En nuestro relevamiento real de competencia en Las Toninas, la publicación con mayor interacción orgánica de toda la localidad (`780+ likes`) fue un Reel subido por una huésped etiquetando al complejo donde veraneaba. Cuando 1 sola persona de una familia de 6 etiqueta a `@duplextoninas`, entre 300 y 900 familiares y amigos ven tu complejo recomendado por alguien de total confianza.
 

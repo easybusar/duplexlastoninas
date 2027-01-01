@@ -4,17 +4,17 @@
 * **Ubicación etiquetada:** `Las Toninas, Costa Atlántica Argentina`
 * **Día de Actualización:** Martes 29/12/2026
 * **Material Base (100% Real · Fotos HD 2027 + Toma Aérea, $0 API):**
-  * Escena 1 (`2.8 s`): [duplex-4-04.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-4/duplex-4-04.jpg) — Patio privado verde con parrilla individual de ladrillo
-  * Escena 2 (`2.6 s`): [frente-06.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/frente/frente-06.jpg) — Frente soleado de los 4 Dúplex en Calle 12 Nº 495 (espacio descubierto al frente)
-  * Escena 3 (`2.6 s`): [duplex-3-01.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-3/duplex-3-01.jpg) — Living-comedor luminoso de 2 plantas, escalera y heladera con freezer
-  * Escena 4 (`2.4 s`): [duplex-2-08.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-2/duplex-2-08.jpg) — Comedor luminoso con salida al patio privado
-  * Escena 5 (`2.4 s`): [duplex-3-08.jpg](file:///Users/orl/IA/Antigravity/toninas-app/public/fotos/lt2027/duplex-3/duplex-3-08.jpg) — Dormitorio amplio con salida al balcón
-  * Escena 6 (`3.2 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4) (`12.0s–15.2s`) — Toma aérea real sobre las playas amplias y escolleras de Las Toninas
-* **Audio (Con Ritmo Upbeat):** *"Paradise Found"* — Kevin MacLeod (`incompetech.com`), bajo licencia Creative Commons: By Attribution 4.0 ([paradise_found_ccby.mp3](file:///Users/orl/IA/Antigravity/toninas-app/instagram/audio/paradise_found_ccby.mp3), desde `18.2 s`, `48 kHz AAC -14 LUFS`)
+  * Escena 1 (`2.8 s`): [duplex-4-04.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-4/duplex-4-04.jpg) — Patio privado verde con parrilla individual de ladrillo
+  * Escena 2 (`2.6 s`): [frente-06.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/frente/frente-06.jpg) — Frente soleado de los 4 Dúplex en Calle 12 Nº 495 (espacio descubierto al frente)
+  * Escena 3 (`2.6 s`): [duplex-3-01.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-3/duplex-3-01.jpg) — Living-comedor luminoso de 2 plantas, escalera y heladera con freezer
+  * Escena 4 (`2.4 s`): [duplex-2-08.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-2/duplex-2-08.jpg) — Comedor luminoso con salida al patio privado
+  * Escena 5 (`2.4 s`): [duplex-3-08.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/public/fotos/lt2027/duplex-3/duplex-3-08.jpg) — Dormitorio amplio con salida al balcón
+  * Escena 6 (`3.2 s`): [portada.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/public/videos/portada.mp4) (`12.0s–15.2s`) — Toma aérea real sobre las playas amplias y escolleras de Las Toninas
+* **Audio (Con Ritmo Upbeat):** *"Paradise Found"* — Kevin MacLeod (`incompetech.com`), bajo licencia Creative Commons: By Attribution 4.0 ([paradise_found_ccby.mp3](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/audio/paradise_found_ccby.mp3), desde `18.2 s`, `48 kHz AAC -14 LUFS`)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate, animado en 3 capas)
 * **Archivos Finales Listos:**
-  * Instagram Reel / YouTube Short (`1080×1920`, `13.8 s`): [reel_ep02_parrilla_dueno_directo.mp4](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_ep02_parrilla_dueno_directo.mp4)
-  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep02_parrilla_4x5.jpg](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/portada_ep02_parrilla_4x5.jpg)
+  * Instagram Reel / YouTube Short (`1080×1920`, `13.8 s`): [reel_ep02_parrilla_dueno_directo.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/reel_ep02_parrilla_dueno_directo.mp4)
+  * Portada 4:5 (`1080×1350`) para Feed de IG: [portada_ep02_parrilla_4x5.jpg](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/portada_ep02_parrilla_4x5.jpg)
 
 ---
 

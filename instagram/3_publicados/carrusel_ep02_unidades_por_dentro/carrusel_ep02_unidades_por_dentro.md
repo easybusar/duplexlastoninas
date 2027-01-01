@@ -4,7 +4,7 @@
 * **Día de Producción:** Jueves 17/12/2026
 * **Formato:** Carrusel de Instagram `4:5` (`1080×1350`, 6 diapositivas en alta resolución)
 * **Estilo Editorial:** `Cinema Split Poster — Edición Costa Lujo` (`#D98A3C` Arena Dorada · `#9E4D1B` Terracota Médano · `#1E293B` Azul Pizarra · `#F8FAFC` Marfil Mate)
-* **Carpeta de Slides:** [carrusel_ep02_unidades_por_dentro/](file:///Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep02_unidades_por_dentro)
+* **Carpeta de Slides:** [carrusel_ep02_unidades_por_dentro/](file:///Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep02_unidades_por_dentro)
   1. `01-portada-por-dentro.jpg` — Portada monumental `POR DENTRO` · 4 Dúplex (6P) y 1 Depto (5P)
   2. `02-living-comedor-dos-plantas.jpg` — Living-comedor en planta baja, escalera a planta alta, Smart TV y heladera con freezer
   3. `03-cocina-equipada-completa.jpg` — Cocina completa con horno, microondas, vajilla familiar y Wi-Fi de alta velocidad

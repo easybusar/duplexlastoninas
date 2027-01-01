@@ -25,28 +25,28 @@ Este directorio organiza la producción audiovisual semanal de **Dúplex Las Ton
 
 ```bash
 # 1. Generar Reel animado 9:16 (1080x1920) en Cinema Split Poster:
-python3 /Users/orl/IA/Antigravity/toninas-app/instagram/generar_pieza_toninas.py \
+python3 /Users/orl/IA/Antigravity/Las Toninas/instagram/generar_pieza_toninas.py \
   --formato reel \
-  --entrada /Users/orl/IA/Antigravity/toninas-app/public/videos/portada.mp4 \
-  --salida /Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/reel_demo.mp4 \
+  --entrada /Users/orl/IA/Antigravity/Las Toninas/public/videos/portada.mp4 \
+  --salida /Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/reel_demo.mp4 \
   --edicion "CALLE 12 Nº 495 · EP. 01" \
   --palabra "ESCOLLERAS" \
   --subtitulo "PLAYAS AMPLIAS TODO EL DÍA" \
   --bajada "A solo 400 metros reales del mar · Arena ancha y aguas serenas"
 
 # 2. Generar Portada / Post 4:5 (1080x1350):
-python3 /Users/orl/IA/Antigravity/toninas-app/instagram/generar_pieza_toninas.py \
+python3 /Users/orl/IA/Antigravity/Las Toninas/instagram/generar_pieza_toninas.py \
   --formato post \
-  --entrada /Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX1.jpg \
-  --salida /Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/post_demo.jpg \
+  --entrada /Users/orl/IA/Antigravity/Las Toninas/public/fotos/FRENTE/DUPLEX1.jpg \
+  --salida /Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/post_demo.jpg \
   --edicion "LAS TONINAS · TEMPORADA" \
   --palabra "VERANO" \
   --subtitulo "ALQUILER DUEÑO DIRECTO" \
   --bajada "Parrilla individual · Espacio al frente · 0% comisiones"
 
 # 3. Generar Carrusel completo 4:5 desde JSON:
-python3 /Users/orl/IA/Antigravity/toninas-app/instagram/generar_pieza_toninas.py \
+python3 /Users/orl/IA/Antigravity/Las Toninas/instagram/generar_pieza_toninas.py \
   --formato carrusel \
   --spec ruta/al/carrusel_spec.json \
-  --salida /Users/orl/IA/Antigravity/toninas-app/instagram/2_pendientes_aprobacion/carrusel_ep01
+  --salida /Users/orl/IA/Antigravity/Las Toninas/instagram/2_pendientes_aprobacion/carrusel_ep01
 ```

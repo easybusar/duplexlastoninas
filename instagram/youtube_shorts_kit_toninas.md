@@ -36,13 +36,13 @@ Guía lista para replicar en **Dúplex Las Toninas** la estrategia SEO de YouTub
 
 ## 2. Videos Base Horizontales + Listas de Reproducción
 
-Además de los Shorts semanales (`9:16`), podés subir los recorridos completos ([DUPLEX.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/DUPLEX.mp4) y [DEPARTAMENTO.mp4](file:///Users/orl/IA/Antigravity/toninas-app/public/videos/DEPARTAMENTO.mp4)) generando sus miniaturas `16:9` con:
+Además de los Shorts semanales (`9:16`), podés subir los recorridos completos ([DUPLEX.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/public/videos/DUPLEX.mp4) y [DEPARTAMENTO.mp4](file:///Users/orl/IA/Antigravity/Las Toninas/public/videos/DEPARTAMENTO.mp4)) generando sus miniaturas `16:9` con:
 
 ```bash
-python3 /Users/orl/IA/Antigravity/toninas-app/instagram/generar_pieza_toninas.py \
+python3 /Users/orl/IA/Antigravity/Las Toninas/instagram/generar_pieza_toninas.py \
   --formato miniatura \
-  --entrada /Users/orl/IA/Antigravity/toninas-app/public/fotos/FRENTE/DUPLEX1.jpg \
-  --salida /Users/orl/IA/Antigravity/toninas-app/instagram/3_publicados/miniatura_tour_duplex_16x9.jpg \
+  --entrada /Users/orl/IA/Antigravity/Las Toninas/public/fotos/FRENTE/DUPLEX1.jpg \
+  --salida /Users/orl/IA/Antigravity/Las Toninas/instagram/3_publicados/miniatura_tour_duplex_16x9.jpg \
   --edicion "TOUR COMPLETO · CALLE 12 Nº 495" \
   --palabra "DÚPLEX 6P" \
   --subtitulo "RECORRIDO POR DENTRO Y POR FUERA" \
